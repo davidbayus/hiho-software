@@ -13,7 +13,7 @@ import math
 import os
 import shutil
 
-from .lib import Quadwild, flow_config_files, satsuma_config_files
+from .lib import Quadwild, flow_config_files, native_dir, satsuma_config_files
 from .lib.data import create_default_QRParameters
 
 
@@ -102,7 +102,7 @@ def layout(qw, target_faces, should_stop=None):
         return None
 
     qr_params = create_default_QRParameters()
-    lib_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib")
+    lib_dir = native_dir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
     qr_params.flow_config_filename = os.path.join(
         lib_dir, flow_config_files["SIMPLE"]
     ).encode()

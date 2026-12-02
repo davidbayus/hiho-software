@@ -30,6 +30,28 @@ class QuadreException(Exception):
     pass
 
 
+def native_dir(folder: str) -> str:
+    """A spelling of an existing folder that the engine's C code can open.
+
+    The engine reads file paths as plain bytes. On Windows that fails for a
+    folder with accented or non-Latin letters in it (a user name), so there
+    the folder is swapped for Windows' own short plain spelling of it where
+    one exists. Everywhere else, and whenever that is not possible, the
+    folder comes back unchanged.
+    """
+    if platform.system() != "Windows" or folder.isascii():
+        return folder
+    try:
+        import ctypes
+        buffer = ctypes.create_unicode_buffer(32768)
+        length = ctypes.windll.kernel32.GetShortPathNameW(folder, buffer, len(buffer))
+        if 0 < length < len(buffer) and buffer.value.isascii():
+            return buffer.value
+    except Exception:
+        pass
+    return folder
+
+
 class EngineLoadError(QuadreException):
     """The native engine libraries could not be loaded at all.
 

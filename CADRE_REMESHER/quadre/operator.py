@@ -30,7 +30,7 @@ import mathutils
 import numpy as np
 
 from . import child, flow, relax, score, stages
-from .lib import Quadwild, EngineLoadError
+from .lib import Quadwild, EngineLoadError, native_dir
 from .stages import SHARP_ANGLE
 from .util import bisect, exporter, importer
 
@@ -417,9 +417,12 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             self.report({'ERROR'}, "This shape has no faces — nothing to clean up")
             return None
 
-        # Build temp file path
-        mesh_filename = "".join(c if c not in "\\/:*?<>|" else "_" for c in obj.name).strip()
-        mesh_filepath = os.path.join(bpy.app.tempdir, f"{mesh_filename}.obj")
+        # The engine's working files get a fixed plain name. The engine's C
+        # code reads paths as plain bytes: named after the object, a shape
+        # called anything with accents, non-Latin letters or a double quote
+        # gave Windows a file the engine could not open. native_dir() does
+        # the same for the folder's own spelling (a Windows user name)
+        mesh_filepath = os.path.join(native_dir(bpy.app.tempdir), "quadre_shape.obj")
 
         bm = None
         evaluated_obj = None
