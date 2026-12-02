@@ -1,0 +1,30 @@
+476,490d475
+<             if os.environ.get('QCREASE') and simplified:
+<                 from . import crease_test
+<                 crease_test.mark(bm, mesh, matrix, max(props.quad_count // ((2 if sym_x else 1) * (2 if sym_y else 1)), 1), tuple(evaluated_obj.matrix_world.translation), sym_x, sym_y)
+<             if os.environ.get('QREGION') and simplified:
+<                 from . import regions
+<                 regions.mark(bm, mesh, matrix, max(props.quad_count // ((2 if sym_x else 1) * (2 if sym_y else 1)), 1), tuple(evaluated_obj.matrix_world.translation), sym_x, sym_y)
+<             if os.environ.get('QBALLAST'):
+<                 # Experiment: a far-away closed sphere raises the mesh's sphericity so the
+<                 # engine's own rebuild lands at a sane size on a thin shell (its rule:
+<                 # max(10K, 2000 / sphericity^2) triangles). Stripped from the result later.
+<                 r = float(os.environ['QBALLAST'])
+<                 xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zs = [v.co.z for v in bm.verts]
+<                 centre = mathutils.Vector((max(xs) + 2.5 * r, 0.5 * (min(ys) + max(ys)), 0.5 * (min(zs) + max(zs))))
+<                 bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=r, matrix=mathutils.Matrix.Translation(centre))
+<                 print(f"QBALLAST sphere r={r} at {tuple(round(c, 3) for c in centre)}", flush=True)
+548c533
+<                 engine_rebuild=(not thin) or bool(os.environ.get('QBALLAST')),
+---
+>                 engine_rebuild=not thin,
+949,957d933
+<             # Experiment: smooth the copy at the quad scale so features smaller
+<             # than a quad (a 1 cm wall at a 2 cm quad) cannot knot the field;
+<             # the finishing pass snaps the quads back onto the real sculpt
+<             if os.environ.get('QSMOOTH'):
+<                 mod = temp_obj.modifiers.new("_quadre_smooth", 'SMOOTH')
+<                 mod.factor = float(os.environ.get('QSMOOTH_FACTOR', 0.5))
+<                 mod.iterations = int(os.environ['QSMOOTH'])
+<                 bpy.ops.object.modifier_apply(modifier=mod.name)
+<                 print(f"QSMOOTH {mod.iterations} x {mod.factor}", flush=True)

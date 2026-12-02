@@ -1,0 +1,16 @@
+107c107
+<         lib_dir, flow_config_files[os.environ.get('QFLOW', 'SIMPLE')]
+---
+>         lib_dir, flow_config_files["SIMPLE"]
+110c110
+<         lib_dir, satsuma_config_files[os.environ.get('QSATSUMA', 'DEFAULT')]
+---
+>         lib_dir, satsuma_config_files["DEFAULT"]
+112,118d111
+<     # Experiment switches: QRP_<field>=<number> overrides any QRParameters field
+<     for key, val in os.environ.items():
+<         if key.startswith('QRP_'):
+<             field = key[4:]
+<             cur = getattr(qr_params, field)
+<             setattr(qr_params, field, type(cur)(float(val)) if not isinstance(cur, bool) else val not in ('0', 'False', 'false'))
+<             print(f"QRP {field} = {getattr(qr_params, field)}", flush=True)
