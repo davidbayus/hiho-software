@@ -1,0 +1,114 @@
+{
+ "2026-11-16_16-01-48": {
+  "right": {
+   "broken_pct": 23.4,
+   "backward_over_60_pct": 8.3,
+   "sideways_over_30_pct": 22.4,
+   "palm_over_25mm_pct": 3.5,
+   "runs": {
+    "count": 104,
+    "median_frames": 4,
+    "longest_frames": 67,
+    "share_of_broken_frames_in_runs_up_to_30": 0.73
+   }
+  },
+  "left": {
+   "broken_pct": 31.5,
+   "backward_over_60_pct": 5.8,
+   "sideways_over_30_pct": 30.3,
+   "palm_over_25mm_pct": 3.2,
+   "runs": {
+    "count": 162,
+    "median_frames": 5,
+    "longest_frames": 51,
+    "share_of_broken_frames_in_runs_up_to_30": 0.86
+   }
+  }
+ },
+ "2026-11-18_15-46-32": {
+  "right": {
+   "broken_pct": 21.0,
+   "backward_over_60_pct": 6.5,
+   "sideways_over_30_pct": 20.3,
+   "palm_over_25mm_pct": 2.9,
+   "runs": {
+    "count": 85,
+    "median_frames": 4,
+    "longest_frames": 89,
+    "share_of_broken_frames_in_runs_up_to_30": 0.61
+   }
+  },
+  "left": {
+   "broken_pct": 39.4,
+   "backward_over_60_pct": 6.5,
+   "sideways_over_30_pct": 38.9,
+   "palm_over_25mm_pct": 1.1,
+   "runs": {
+    "count": 170,
+    "median_frames": 5,
+    "longest_frames": 99,
+    "share_of_broken_frames_in_runs_up_to_30": 0.76
+   }
+  }
+ },
+ "2026-11-18_16-02-38": {
+  "right": {
+   "broken_pct": 6.3,
+   "backward_over_60_pct": 0.1,
+   "sideways_over_30_pct": 6.3,
+   "palm_over_25mm_pct": 0.0,
+   "runs": {
+    "count": 52,
+    "median_frames": 3,
+    "longest_frames": 26,
+    "share_of_broken_frames_in_runs_up_to_30": 1.0
+   }
+  },
+  "left": {
+   "broken_pct": 23.3,
+   "backward_over_60_pct": 0.2,
+   "sideways_over_30_pct": 23.2,
+   "palm_over_25mm_pct": 0.0,
+   "runs": {
+    "count": 147,
+    "median_frames": 4,
+    "longest_frames": 21,
+    "share_of_broken_frames_in_runs_up_to_30": 1.0
+   }
+  }
+ },
+ "2026-11-25_15-19-23": {
+  "right": {
+   "broken_pct": 69.0,
+   "backward_over_60_pct": 24.5,
+   "sideways_over_30_pct": 66.7,
+   "palm_over_25mm_pct": 8.7,
+   "runs": {
+    "count": 187,
+    "median_frames": 8,
+    "longest_frames": 206,
+    "share_of_broken_frames_in_runs_up_to_30": 0.67
+   },
+   "at_1266_1276": [
+    true,
+    true
+   ]
+  },
+  "left": {
+   "broken_pct": 66.3,
+   "backward_over_60_pct": 25.4,
+   "sideways_over_30_pct": 63.6,
+   "palm_over_25mm_pct": 11.5,
+   "runs": {
+    "count": 166,
+    "median_frames": 8,
+    "longest_frames": 97,
+    "share_of_broken_frames_in_runs_up_to_30": 0.58
+   },
+   "at_1266_1276": [
+    true,
+    true
+   ]
+  }
+ }
+}

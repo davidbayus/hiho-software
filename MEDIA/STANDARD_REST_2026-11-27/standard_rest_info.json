@@ -1,0 +1,26 @@
+{
+  "standard": {
+    "index-middle tip gap mm": 34.8,
+    "middle-ring tip gap mm": 38.7,
+    "ring-pinky tip gap mm": 34.2
+  },
+  "today": {
+    "index-middle tip gap mm": 12.8,
+    "middle-ring tip gap mm": 17.1,
+    "ring-pinky tip gap mm": 18.6
+  },
+  "figure": {
+    "height_m": 1.75,
+    "head_m": 0.2333,
+    "hip_line_m": 0.928,
+    "band_heights_m": [
+      1.517,
+      1.283,
+      1.05,
+      0.817,
+      0.583,
+      0.35,
+      0.117
+    ]
+  }
+}

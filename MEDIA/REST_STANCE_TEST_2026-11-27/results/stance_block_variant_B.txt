@@ -1,0 +1,53 @@
+# The HIHO stance (1.5.12): Auto-Rig Pro's articulation on HIHO's own bones.
+# Arms 21° below horizontal, elbows bent 12°, knees 7°, hands flat, fingers
+# gently curled. The menu calls it "A-pose" and the stored identifier stays
+# "APOSE", so every machine that saved "A-pose" builds the stance by itself.
+# RIGHT side only, in DEGREES: ((Euler X, Y, Z), roll). The left side is the
+# exact mirror (Euler Y, Euler Z and the roll change sign). Bones not listed
+# keep upstream's entry. 27 right-side bones = 54 bones changed.
+# How the numbers were made and proven: REST_STANCE_DESIGN_2026-11-27.md.
+# Generated from the table file; do not edit by hand.
+_STANCE_RIGHT_DEG: Dict[str, Tuple[Tuple[float, float, float], float]] = {
+    "upper_arm.R":    ((-8.981, -111.419, 3.357), -110.16),
+    "forearm.R":      ((7.827, -111.032, -1.987), -112.235),
+    "hand.R":         ((19.944, -89.621, -20.258), -90.034),
+    "thumb.carpal.R": ((87.505, -91.198, -39.62), -0.134),
+    "thumb.01.R":     ((-24.597, -110.873, 54.58), -34.021),
+    "thumb.02.R":     ((-61.675, -114.773, 65.773), -16.389),
+    "thumb.03.R":     ((97.193, -69.456, -96.93), -3.558),
+    "palm.01.R":      ((22.278, -87.15, -8.04), 3.454),
+    "f_index.01.R":   ((16.805, -94.483, -13.935), -4.406),
+    "f_index.02.R":   ((13.368, -100.366, -8.588), -10.555),
+    "f_index.03.R":   ((0.274, -106.177, -0.134), -16.197),
+    "palm.02.R":      ((16.142, -83.882, -15.331), 6.205),
+    "f_middle.01.R":  ((8.858, -97.978, -6.312), -8.07),
+    "f_middle.02.R":  ((-2.519, -100.138, 1.631), -10.049),
+    "f_middle.03.R":  ((-0.643, -107.102, 0.3), -17.048),
+    "palm.03.R":      ((34.322, -88.246, -44.085), 1.252),
+    "f_ring.01.R":    ((-24.556, -95.382, 19.661), -4.699),
+    "f_ring.02.R":    ((-3.575, -101.908, 2.137), -11.734),
+    "f_ring.03.R":    ((7.878, -108.592, -3.42), -19.227),
+    "palm.04.R":      ((-14.304, -93.638, -6.716), -2.484),
+    "f_pinky.01.R":   ((-9.353, -101.507, 5.701), -11.002),
+    "f_pinky.02.R":   ((-3.883, -106.794, 1.843), -16.454),
+    "f_pinky.03.R":   ((-2.34, -115.02, 0.708), -24.633),
+    "thigh.R":        ((3.478, -169.985, -0.393), 10.426),
+    "shin.R":         ((-3.559, -171.353, 0.345), 8.326),
+    "foot.R":         ((106.213, 0, 0), 0),
+    "heel.02.R":      ((-140, 0, 0), 0),
+}
+
+
+def _stance_table() -> Dict[str, Tuple[Tuple[float, float, float], float]]:
+    table = dict(_APOSE_UPSTREAM)
+    for name, ((x, y, z), roll) in _STANCE_RIGHT_DEG.items():
+        table[name] = (
+            (math.radians(x), math.radians(y), math.radians(z)), math.radians(roll))
+        table[name[:-1] + "L"] = (
+            (math.radians(x), math.radians(-y), math.radians(-z)), math.radians(-roll))
+    return table
+
+
+_STANCE = _stance_table()
+
+_REST_POSES = {"APOSE": _STANCE, "TPOSE": _TPOSE}

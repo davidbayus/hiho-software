@@ -1,0 +1,498 @@
+{
+ "2026-11-16_16-01-48": {
+  "right": {
+   "broken_before_pct": {
+    "back60": 8.3,
+    "side30": 22.4,
+    "palm25": 3.0
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 5.2,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 32.8,
+   "filled_pct_by_finger": {
+    "index": 25.4,
+    "middle": 18.4,
+    "ring": 16.1,
+    "pinky": 17.2,
+    "thumb": 22.2
+   },
+   "long_stretch_presets": {
+    "relaxed": 24,
+    "fist": 12
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    1.4,
+    2.8
+   ],
+   "openness_change_on_kept_frames_median": 0.003,
+   "fingertip_shake_mm_per_frame_before_after": [
+    3.85,
+    2.78
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     1.6,
+     21.8
+    ],
+    "middle": [
+     1.7,
+     12.9
+    ],
+    "ring": [
+     1.7,
+     10.2
+    ],
+    "pinky": [
+     1.4,
+     10.9
+    ],
+    "thumb": [
+     1.8,
+     13.7
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    3.8,
+    11.8
+   ]
+  },
+  "left": {
+   "broken_before_pct": {
+    "back60": 5.8,
+    "side30": 30.5,
+    "palm25": 1.7
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 3.0,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 31.2,
+   "filled_pct_by_finger": {
+    "index": 20.8,
+    "middle": 14.1,
+    "ring": 13.6,
+    "pinky": 15.3,
+    "thumb": 19.8
+   },
+   "long_stretch_presets": {
+    "relaxed": 4,
+    "fist": 8
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    1.7,
+    3.2
+   ],
+   "openness_change_on_kept_frames_median": 0.004,
+   "fingertip_shake_mm_per_frame_before_after": [
+    4.17,
+    3.05
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     2.0,
+     14.3
+    ],
+    "middle": [
+     1.7,
+     7.5
+    ],
+    "ring": [
+     1.6,
+     7.2
+    ],
+    "pinky": [
+     1.5,
+     7.0
+    ],
+    "thumb": [
+     2.4,
+     11.0
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    4.6,
+    11.1
+   ]
+  }
+ },
+ "2026-11-18_15-46-32": {
+  "right": {
+   "broken_before_pct": {
+    "back60": 6.5,
+    "side30": 20.3,
+    "palm25": 0.7
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 0.9,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 21.4,
+   "filled_pct_by_finger": {
+    "index": 16.3,
+    "middle": 12.5,
+    "ring": 12.4,
+    "pinky": 14.4,
+    "thumb": 13.7
+   },
+   "long_stretch_presets": {
+    "relaxed": 4,
+    "fist": 7
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    1.3,
+    2.7
+   ],
+   "openness_change_on_kept_frames_median": 0.004,
+   "fingertip_shake_mm_per_frame_before_after": [
+    2.8,
+    2.18
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     1.3,
+     11.6
+    ],
+    "middle": [
+     1.4,
+     7.2
+    ],
+    "ring": [
+     1.9,
+     6.4
+    ],
+    "pinky": [
+     1.3,
+     8.5
+    ],
+    "thumb": [
+     1.5,
+     8.2
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    3.4,
+    10.1
+   ]
+  },
+  "left": {
+   "broken_before_pct": {
+    "back60": 6.6,
+    "side30": 38.6,
+    "palm25": 0.8
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 2.5,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 44.8,
+   "filled_pct_by_finger": {
+    "index": 28.4,
+    "middle": 17.6,
+    "ring": 19.0,
+    "pinky": 24.6,
+    "thumb": 26.9
+   },
+   "long_stretch_presets": {
+    "relaxed": 15,
+    "fist": 0
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    1.6,
+    3.6
+   ],
+   "openness_change_on_kept_frames_median": 0.004,
+   "fingertip_shake_mm_per_frame_before_after": [
+    4.01,
+    2.9
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     2.4,
+     13.6
+    ],
+    "middle": [
+     1.7,
+     9.0
+    ],
+    "ring": [
+     1.7,
+     9.4
+    ],
+    "pinky": [
+     1.8,
+     13.1
+    ],
+    "thumb": [
+     2.9,
+     10.9
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    5.9,
+    12.7
+   ]
+  }
+ },
+ "2026-11-18_16-02-38": {
+  "right": {
+   "broken_before_pct": {
+    "back60": 0.1,
+    "side30": 6.3,
+    "palm25": 0.0
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 1.1,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 1.0,
+   "filled_pct_by_finger": {
+    "index": 0.4,
+    "middle": 0.0,
+    "ring": 0.0,
+    "pinky": 0.6,
+    "thumb": 0.0
+   },
+   "long_stretch_presets": {
+    "relaxed": 0,
+    "fist": 0
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    1.2,
+    2.1
+   ],
+   "openness_change_on_kept_frames_median": 0.005,
+   "fingertip_shake_mm_per_frame_before_after": [
+    1.71,
+    1.54
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     1.2,
+     3.5
+    ],
+    "middle": [
+     1.1,
+     1.8
+    ],
+    "ring": [
+     1.8,
+     2.6
+    ],
+    "pinky": [
+     1.2,
+     1.9
+    ],
+    "thumb": [
+     1.2,
+     2.3
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    2.2,
+    4.3
+   ]
+  },
+  "left": {
+   "broken_before_pct": {
+    "back60": 0.2,
+    "side30": 23.2,
+    "palm25": 0.0
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 2.0,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 14.0,
+   "filled_pct_by_finger": {
+    "index": 8.6,
+    "middle": 1.8,
+    "ring": 1.3,
+    "pinky": 1.5,
+    "thumb": 5.5
+   },
+   "long_stretch_presets": {
+    "relaxed": 0,
+    "fist": 0
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    1.4,
+    2.9
+   ],
+   "openness_change_on_kept_frames_median": 0.003,
+   "fingertip_shake_mm_per_frame_before_after": [
+    2.53,
+    2.26
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     1.6,
+     7.2
+    ],
+    "middle": [
+     1.4,
+     2.7
+    ],
+    "ring": [
+     1.3,
+     2.7
+    ],
+    "pinky": [
+     1.0,
+     1.9
+    ],
+    "thumb": [
+     1.7,
+     4.7
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    3.7,
+    7.0
+   ]
+  }
+ },
+ "2026-11-25_15-19-23": {
+  "right": {
+   "broken_before_pct": {
+    "back60": 24.6,
+    "side30": 66.8,
+    "palm25": 5.2
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 11.4,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 69.5,
+   "filled_pct_by_finger": {
+    "index": 54.3,
+    "middle": 46.8,
+    "ring": 47.6,
+    "pinky": 53.6,
+    "thumb": 49.1
+   },
+   "long_stretch_presets": {
+    "relaxed": 16,
+    "fist": 37
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    2.4,
+    5.0
+   ],
+   "openness_change_on_kept_frames_median": 0.006,
+   "fingertip_shake_mm_per_frame_before_after": [
+    9.54,
+    3.11
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     4.7,
+     26.3
+    ],
+    "middle": [
+     4.2,
+     23.6
+    ],
+    "ring": [
+     4.0,
+     25.0
+    ],
+    "pinky": [
+     4.7,
+     26.8
+    ],
+    "thumb": [
+     3.2,
+     22.9
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    7.7,
+    19.7
+   ],
+   "filled_at_1266_1276": [
+    true,
+    true
+   ],
+   "openness_1276_before_after": [
+    1.0,
+    0.8
+   ]
+  },
+  "left": {
+   "broken_before_pct": {
+    "back60": 25.4,
+    "side30": 63.5,
+    "palm25": 6.9
+   },
+   "broken_after_pct": {
+    "back60": 0.0,
+    "side30": 13.5,
+    "palm25": 0.0
+   },
+   "frames_with_any_finger_filled_pct": 67.5,
+   "filled_pct_by_finger": {
+    "index": 52.9,
+    "middle": 49.2,
+    "ring": 49.3,
+    "pinky": 53.3,
+    "thumb": 52.9
+   },
+   "long_stretch_presets": {
+    "relaxed": 52,
+    "fist": 11
+   },
+   "move_on_kept_frames_mm_p50_p95": [
+    2.0,
+    4.9
+   ],
+   "openness_change_on_kept_frames_median": 0.005,
+   "fingertip_shake_mm_per_frame_before_after": [
+    9.0,
+    2.88
+   ],
+   "fit_leftover_mm_p50_p90": {
+    "index": [
+     4.8,
+     27.7
+    ],
+    "middle": [
+     3.7,
+     27.2
+    ],
+    "ring": [
+     4.1,
+     27.4
+    ],
+    "pinky": [
+     4.7,
+     27.7
+    ],
+    "thumb": [
+     3.7,
+     34.9
+    ]
+   },
+   "palm_err_mm_p50_p90": [
+    7.2,
+    20.9
+   ],
+   "filled_at_1266_1276": [
+    true,
+    true
+   ],
+   "openness_1276_before_after": [
+    1.41,
+    1.35
+   ]
+  }
+ }
+}

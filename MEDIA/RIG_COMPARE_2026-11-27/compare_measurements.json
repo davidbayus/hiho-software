@@ -1,0 +1,112 @@
+{
+  "ARP": {
+    "arm_below_horizontal_deg": 21.1,
+    "elbow_bend_deg": 11.8,
+    "knee_bend_deg": 7.1,
+    "palm_faces_down": 0.98,
+    "fingertip_gaps_as_pct_of_hand": [
+      15.1,
+      12.8,
+      19.5
+    ],
+    "finger_curl_deg": [
+      12.2,
+      9.7,
+      16.6,
+      13.8
+    ],
+    "hand_center": [
+      -3.92527437210083,
+      0.013204339891672134,
+      1.1582859754562378
+    ]
+  },
+  "RIGIFY": {
+    "arm_below_horizontal_deg": 28.0,
+    "elbow_bend_deg": 21.5,
+    "knee_bend_deg": 10.0,
+    "palm_faces_down": 0.83,
+    "fingertip_gaps_as_pct_of_hand": [
+      11.7,
+      15.1,
+      18.8
+    ],
+    "finger_curl_deg": [
+      22.4,
+      20.7,
+      27.3,
+      15.3
+    ],
+    "hand_center": [
+      2.6735048294067383,
+      0.0306282639503479,
+      1.0635968446731567
+    ]
+  },
+  "TODAY": {
+    "arm_below_horizontal_deg": 45.0,
+    "elbow_bend_deg": 0.7,
+    "knee_bend_deg": 2.0,
+    "palm_faces_down": 0.69,
+    "fingertip_gaps_as_pct_of_hand": [
+      7.3,
+      9.7,
+      10.6
+    ],
+    "finger_curl_deg": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hand_center": [
+      0.40828385949134827,
+      -0.006556965876370668,
+      1.042733073234558
+    ]
+  },
+  "NEW": {
+    "arm_below_horizontal_deg": 44.2,
+    "elbow_bend_deg": 23.0,
+    "knee_bend_deg": 11.9,
+    "palm_faces_down": 0.71,
+    "fingertip_gaps_as_pct_of_hand": [
+      23.8,
+      22.1,
+      19.8
+    ],
+    "finger_curl_deg": [
+      16.0,
+      16.0,
+      16.0,
+      16.0
+    ],
+    "hand_center": [
+      4.826074600219727,
+      -0.012185215950012207,
+      1.044412612915039
+    ]
+  },
+  "ARPST": {
+    "arm_below_horizontal_deg": 21.1,
+    "elbow_bend_deg": 11.8,
+    "knee_bend_deg": 7.1,
+    "palm_faces_down": 0.98,
+    "fingertip_gaps_as_pct_of_hand": [
+      13.7,
+      13.1,
+      16.1
+    ],
+    "finger_curl_deg": [
+      12.2,
+      9.7,
+      16.6,
+      13.8
+    ],
+    "hand_center": [
+      -1.9534645080566406,
+      -0.0007177351508289576,
+      1.3248978853225708
+    ]
+  }
+}

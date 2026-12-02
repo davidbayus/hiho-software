@@ -1,0 +1,64 @@
+{
+ "op": "hiho_mocap.bake_animation",
+ "blender": "5.2.0 LTS",
+ "addon": [
+  1,
+  5,
+  16
+ ],
+ "before": {
+  "constraints": 77,
+  "action": null,
+  "frame": 50,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ },
+ "esc_run_returned": [
+  "RUNNING_MODAL"
+ ],
+ "mid_read_before_esc": {},
+ "frame_seen_just_before_esc": 1050,
+ "after_esc": {
+  "constraints": 77,
+  "action": null,
+  "frame": 50,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ },
+ "esc_last": {},
+ "status_after_esc": "Bake cancelled. Nothing changed.",
+ "full_run_returned": [
+  "RUNNING_MODAL"
+ ],
+ "full_run_seconds_seen": 2.1,
+ "full_last": {},
+ "after_full": {
+  "constraints": 0,
+  "action": "HIHO_MOCAP_Rig_2026-11-25_15-19-23_baked",
+  "frame": 1,
+  "empties": 82,
+  "hidden_empties": 82,
+  "actions_in_file": 82,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": false
+ },
+ "undo_returned": [
+  "FINISHED"
+ ],
+ "after_undo": {
+  "constraints": 77,
+  "action": null,
+  "frame": 1,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ }
+}

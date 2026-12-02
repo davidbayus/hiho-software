@@ -1,0 +1,1806 @@
+{
+ "take": "2026-09-19_16-06-36",
+ "blender": "5.2.0 LTS",
+ "module": {
+  "A": {
+   "APOSE_is_stance": true,
+   "TPOSE_is_tpose": true,
+   "default_is_stance": true,
+   "upstream_Apose_kept_exact": true,
+   "tpose_table_exact": true,
+   "bones_in_table": 63,
+   "bones_changed_vs_upstream_Apose": 56,
+   "bones_unchanged": [
+    "face",
+    "neck",
+    "pelvis",
+    "pelvis.L",
+    "pelvis.R",
+    "spine",
+    "spine.001"
+   ],
+   "worst_direction_vs_approved_table_deg": 0.0,
+   "left_right_mirror_gap_deg": 0.0
+  },
+  "B": {
+   "APOSE_is_stance": true,
+   "TPOSE_is_tpose": true,
+   "default_is_stance": true,
+   "upstream_Apose_kept_exact": true,
+   "tpose_table_exact": true,
+   "bones_in_table": 63,
+   "bones_changed_vs_upstream_Apose": 54,
+   "bones_unchanged": [
+    "face",
+    "neck",
+    "pelvis",
+    "pelvis.L",
+    "pelvis.R",
+    "shoulder.L",
+    "shoulder.R",
+    "spine",
+    "spine.001"
+   ],
+   "worst_direction_vs_approved_table_deg": 0.0,
+   "left_right_mirror_gap_deg": 0.0
+  }
+ },
+ "rest": {
+  "today_T": {
+   "bones": 63,
+   "pelvis_z_m": 0.84047,
+   "R": {
+    "arm_below_horizontal": -0.0,
+    "elbow_bend": 1.0,
+    "knee_bend": 2.0,
+    "palm_down": 1.0,
+    "toe_mm": -5.7,
+    "heel_mm": -10.8,
+    "ankle_mm": 72.7
+   },
+   "L": {
+    "arm_below_horizontal": -0.0,
+    "elbow_bend": 1.0,
+    "knee_bend": 2.0,
+    "palm_down": 1.0,
+    "toe_mm": 6.0,
+    "heel_mm": 0.8,
+    "ankle_mm": 82.3
+   },
+   "lowest_foot_point_mm": -10.8
+  },
+  "today_A": {
+   "bones": 63,
+   "pelvis_z_m": 0.84047,
+   "R": {
+    "arm_below_horizontal": 45.0,
+    "elbow_bend": 0.71,
+    "knee_bend": 2.0,
+    "palm_down": 0.689,
+    "toe_mm": -5.7,
+    "heel_mm": -10.8,
+    "ankle_mm": 72.7
+   },
+   "L": {
+    "arm_below_horizontal": 45.0,
+    "elbow_bend": 0.71,
+    "knee_bend": 2.0,
+    "palm_down": 0.689,
+    "toe_mm": 6.0,
+    "heel_mm": 0.8,
+    "ankle_mm": 82.3
+   },
+   "lowest_foot_point_mm": -10.8
+  },
+  "new_T_varA": {
+   "bones": 63,
+   "pelvis_z_m": 0.84047,
+   "R": {
+    "arm_below_horizontal": -0.0,
+    "elbow_bend": 1.0,
+    "knee_bend": 2.0,
+    "palm_down": 1.0,
+    "toe_mm": -5.7,
+    "heel_mm": -10.8,
+    "ankle_mm": 72.7
+   },
+   "L": {
+    "arm_below_horizontal": -0.0,
+    "elbow_bend": 1.0,
+    "knee_bend": 2.0,
+    "palm_down": 1.0,
+    "toe_mm": 6.0,
+    "heel_mm": 0.8,
+    "ankle_mm": 82.3
+   },
+   "lowest_foot_point_mm": -10.8
+  },
+  "new_T_varB": {
+   "bones": 63,
+   "pelvis_z_m": 0.84047,
+   "R": {
+    "arm_below_horizontal": -0.0,
+    "elbow_bend": 1.0,
+    "knee_bend": 2.0,
+    "palm_down": 1.0,
+    "toe_mm": -5.7,
+    "heel_mm": -10.8,
+    "ankle_mm": 72.7
+   },
+   "L": {
+    "arm_below_horizontal": -0.0,
+    "elbow_bend": 1.0,
+    "knee_bend": 2.0,
+    "palm_down": 1.0,
+    "toe_mm": 6.0,
+    "heel_mm": 0.8,
+    "ankle_mm": 82.3
+   },
+   "lowest_foot_point_mm": -10.8
+  },
+  "stance_varA": {
+   "bones": 63,
+   "pelvis_z_m": 0.83183,
+   "R": {
+    "arm_below_horizontal": 21.14,
+    "elbow_bend": 11.83,
+    "knee_bend": 7.05,
+    "palm_down": 0.985,
+    "toe_mm": 19.5,
+    "heel_mm": -5.7,
+    "ankle_mm": 75.6
+   },
+   "L": {
+    "arm_below_horizontal": 21.14,
+    "elbow_bend": 11.83,
+    "knee_bend": 7.05,
+    "palm_down": 0.985,
+    "toe_mm": 30.5,
+    "heel_mm": 5.7,
+    "ankle_mm": 85.0
+   },
+   "lowest_foot_point_mm": -5.7
+  },
+  "stance_varB": {
+   "bones": 63,
+   "pelvis_z_m": 0.81695,
+   "R": {
+    "arm_below_horizontal": 21.14,
+    "elbow_bend": 11.83,
+    "knee_bend": 7.05,
+    "palm_down": 0.985,
+    "toe_mm": 4.7,
+    "heel_mm": -5.5,
+    "ankle_mm": 60.7
+   },
+   "L": {
+    "arm_below_horizontal": 21.14,
+    "elbow_bend": 11.83,
+    "knee_bend": 7.05,
+    "palm_down": 0.985,
+    "toe_mm": 15.6,
+    "heel_mm": 5.5,
+    "ankle_mm": 70.1
+   },
+   "lowest_foot_point_mm": -5.5
+  }
+ },
+ "tpose_regression_max_difference": {
+  "varA": 0.0,
+  "varB": 0.0
+ },
+ "stand_in_rest_pose": {
+  "today_T": {
+   "bound": 63,
+   "skipped": [],
+   "worst_turn_deg": 0.0,
+   "bones_turned_over_half_degree": 0,
+   "which": {}
+  },
+  "today_A": {
+   "bound": 63,
+   "skipped": [],
+   "worst_turn_deg": 151.33,
+   "bones_turned_over_half_degree": 42,
+   "which": {
+    "hand.R": 151.32,
+    "thumb.carpal.R": 146.66,
+    "thumb.01.R": 146.66,
+    "thumb.02.R": 146.66,
+    "thumb.03.R": 146.66,
+    "palm.01.R": 150.71
+   }
+  },
+  "stance_varA": {
+   "bound": 63,
+   "skipped": [],
+   "worst_turn_deg": 90.03,
+   "bones_turned_over_half_degree": 43,
+   "which": {
+    "spine.001": 1.57,
+    "hand.R": 90.03,
+    "thumb.carpal.R": 67.4,
+    "thumb.01.R": 61.53,
+    "thumb.02.R": 56.0,
+    "thumb.03.R": 55.39
+   }
+  },
+  "stance_varB": {
+   "bound": 63,
+   "skipped": [],
+   "worst_turn_deg": 0.0,
+   "bones_turned_over_half_degree": 0,
+   "which": {}
+  }
+ },
+ "own_axes_kept (twist vs T-pose axes carried by the smallest turn)": {
+  "today_A": {
+   "worst_deg": 135.0,
+   "right_side_over_2deg": {
+    "hand.R": 135.0,
+    "thumb.carpal.R": 90.0,
+    "thumb.01.R": 90.0,
+    "thumb.02.R": 90.0,
+    "thumb.03.R": 90.0,
+    "palm.01.R": 58.5,
+    "f_index.01.R": 45.0,
+    "f_index.02.R": 45.0,
+    "f_index.03.R": 45.0,
+    "palm.02.R": 49.0,
+    "f_middle.01.R": 45.0,
+    "f_middle.02.R": 45.0,
+    "f_middle.03.R": 45.0,
+    "palm.03.R": 40.1,
+    "f_ring.01.R": 45.0,
+    "f_ring.02.R": 45.0,
+    "f_ring.03.R": 45.0,
+    "palm.04.R": 32.9,
+    "f_pinky.01.R": 45.0,
+    "f_pinky.02.R": 45.0,
+    "f_pinky.03.R": 45.0
+   }
+  },
+  "stance_varA": {
+   "worst_deg": 89.64,
+   "right_side_over_2deg": {
+    "thigh.R": -10.4,
+    "shin.R": -8.3,
+    "upper_arm.R": -24.8,
+    "forearm.R": -22.8,
+    "hand.R": 89.6,
+    "thumb.01.R": 34.0,
+    "thumb.02.R": 16.4,
+    "thumb.03.R": 3.6,
+    "palm.01.R": -3.5,
+    "f_index.01.R": 4.4,
+    "f_index.02.R": 10.6,
+    "f_index.03.R": 16.2,
+    "palm.02.R": -6.2,
+    "f_middle.01.R": 8.1,
+    "f_middle.02.R": 10.0,
+    "f_middle.03.R": 17.0,
+    "f_ring.01.R": 4.7,
+    "f_ring.02.R": 11.7,
+    "f_ring.03.R": 19.2,
+    "palm.04.R": 2.5,
+    "f_pinky.01.R": 11.0,
+    "f_pinky.02.R": 16.5,
+    "f_pinky.03.R": 24.6
+   }
+  },
+  "stance_varB": {
+   "worst_deg": 0.39,
+   "right_side_over_2deg": {}
+  }
+ },
+ "bind": {
+  "today_A": {
+   "bound": 63,
+   "skipped": [],
+   "constraints": 77
+  },
+  "today_T": {
+   "bound": 63,
+   "skipped": [],
+   "constraints": 77
+  },
+  "stance_varA": {
+   "bound": 63,
+   "skipped": [],
+   "constraints": 77
+  },
+  "stance_varB": {
+   "bound": 63,
+   "skipped": [],
+   "constraints": 77
+  }
+ },
+ "clock": "Scene clock set to 60fps to match the take.",
+ "frames": 3600,
+ "playback_vs_today": {
+  "stance_varA": {
+   "worst_direction_difference_deg": 0.04,
+   "worst_joint_position_difference_mm": 0.001,
+   "bones_with_median_twist_over_15deg": [
+    "f_index.02.L",
+    "f_index.02.R",
+    "f_index.03.L",
+    "f_index.03.R",
+    "f_middle.01.L",
+    "f_middle.02.L",
+    "f_middle.02.R",
+    "f_middle.03.L",
+    "f_middle.03.R",
+    "f_pinky.02.L",
+    "f_pinky.02.R",
+    "f_pinky.03.L",
+    "f_pinky.03.R",
+    "f_ring.02.L",
+    "f_ring.02.R",
+    "f_ring.03.L",
+    "f_ring.03.R",
+    "forearm.L",
+    "forearm.R",
+    "thumb.01.L",
+    "thumb.01.R",
+    "thumb.02.L",
+    "thumb.02.R",
+    "thumb.03.L",
+    "thumb.03.R",
+    "upper_arm.L",
+    "upper_arm.R"
+   ],
+   "bones_with_twist_over_15deg_on_any_frame": 40,
+   "per_bone": {
+    "pelvis": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "pelvis.R": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thigh.R": {
+     "direction_max": 0.028,
+     "twist_median": -10.8,
+     "twist_p95_abs": 14.4,
+     "twist_max_abs": 25.9
+    },
+    "shin.R": {
+     "direction_max": 0.034,
+     "twist_median": -9.7,
+     "twist_p95_abs": 13.3,
+     "twist_max_abs": 23.2
+    },
+    "foot.R": {
+     "direction_max": 0.034,
+     "twist_median": 7.5,
+     "twist_p95_abs": 11.7,
+     "twist_max_abs": 19.0
+    },
+    "heel.02.R": {
+     "direction_max": 0.034,
+     "twist_median": -4.5,
+     "twist_p95_abs": 7.5,
+     "twist_max_abs": 16.6
+    },
+    "pelvis.L": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thigh.L": {
+     "direction_max": 0.034,
+     "twist_median": 10.3,
+     "twist_p95_abs": 13.2,
+     "twist_max_abs": 19.1
+    },
+    "shin.L": {
+     "direction_max": 0.034,
+     "twist_median": 8.6,
+     "twist_p95_abs": 12.0,
+     "twist_max_abs": 16.3
+    },
+    "foot.L": {
+     "direction_max": 0.034,
+     "twist_median": -9.5,
+     "twist_p95_abs": 11.5,
+     "twist_max_abs": 13.7
+    },
+    "heel.02.L": {
+     "direction_max": 0.028,
+     "twist_median": 3.2,
+     "twist_p95_abs": 6.5,
+     "twist_max_abs": 12.5
+    },
+    "spine": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "spine.001": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "neck": {
+     "direction_max": 0.04,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "face": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "shoulder.R": {
+     "direction_max": 0.034,
+     "twist_median": -0.1,
+     "twist_p95_abs": 0.2,
+     "twist_max_abs": 0.4
+    },
+    "upper_arm.R": {
+     "direction_max": 0.028,
+     "twist_median": -19.7,
+     "twist_p95_abs": 36.7,
+     "twist_max_abs": 41.6
+    },
+    "forearm.R": {
+     "direction_max": 0.028,
+     "twist_median": -21.8,
+     "twist_p95_abs": 34.3,
+     "twist_max_abs": 42.7
+    },
+    "hand.R": {
+     "direction_max": 0.028,
+     "twist_median": -0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thumb.carpal.R": {
+     "direction_max": 0.028,
+     "twist_median": 4.6,
+     "twist_p95_abs": 9.3,
+     "twist_max_abs": 20.4
+    },
+    "thumb.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 40.5,
+     "twist_p95_abs": 45.9,
+     "twist_max_abs": 78.3
+    },
+    "thumb.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 35.0,
+     "twist_p95_abs": 41.9,
+     "twist_max_abs": 108.9
+    },
+    "thumb.03.R": {
+     "direction_max": 0.028,
+     "twist_median": 25.9,
+     "twist_p95_abs": 32.8,
+     "twist_max_abs": 107.5
+    },
+    "palm.01.R": {
+     "direction_max": 0.028,
+     "twist_median": -1.8,
+     "twist_p95_abs": 3.1,
+     "twist_max_abs": 4.7
+    },
+    "f_index.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 12.6,
+     "twist_p95_abs": 15.9,
+     "twist_max_abs": 51.2
+    },
+    "f_index.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 20.9,
+     "twist_p95_abs": 25.4,
+     "twist_max_abs": 62.9
+    },
+    "f_index.03.R": {
+     "direction_max": 0.028,
+     "twist_median": 28.8,
+     "twist_p95_abs": 33.6,
+     "twist_max_abs": 72.1
+    },
+    "palm.02.R": {
+     "direction_max": 0.028,
+     "twist_median": -5.4,
+     "twist_p95_abs": 5.7,
+     "twist_max_abs": 9.6
+    },
+    "f_middle.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 14.4,
+     "twist_p95_abs": 17.2,
+     "twist_max_abs": 27.0
+    },
+    "f_middle.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 17.0,
+     "twist_p95_abs": 21.9,
+     "twist_max_abs": 89.5
+    },
+    "f_middle.03.R": {
+     "direction_max": 0.034,
+     "twist_median": 24.9,
+     "twist_p95_abs": 29.8,
+     "twist_max_abs": 112.3
+    },
+    "palm.03.R": {
+     "direction_max": 0.028,
+     "twist_median": -0.8,
+     "twist_p95_abs": 1.1,
+     "twist_max_abs": 2.2
+    },
+    "f_ring.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 6.0,
+     "twist_p95_abs": 6.6,
+     "twist_max_abs": 9.1
+    },
+    "f_ring.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 16.1,
+     "twist_p95_abs": 24.0,
+     "twist_max_abs": 139.9
+    },
+    "f_ring.03.R": {
+     "direction_max": 0.028,
+     "twist_median": 23.9,
+     "twist_p95_abs": 32.2,
+     "twist_max_abs": 105.7
+    },
+    "palm.04.R": {
+     "direction_max": 0.028,
+     "twist_median": 5.0,
+     "twist_p95_abs": 6.0,
+     "twist_max_abs": 8.9
+    },
+    "f_pinky.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 13.9,
+     "twist_p95_abs": 15.6,
+     "twist_max_abs": 21.7
+    },
+    "f_pinky.02.R": {
+     "direction_max": 0.034,
+     "twist_median": 21.1,
+     "twist_p95_abs": 26.0,
+     "twist_max_abs": 93.8
+    },
+    "f_pinky.03.R": {
+     "direction_max": 0.034,
+     "twist_median": 30.5,
+     "twist_p95_abs": 36.3,
+     "twist_max_abs": 147.9
+    },
+    "shoulder.L": {
+     "direction_max": 0.028,
+     "twist_median": 0.1,
+     "twist_p95_abs": 0.2,
+     "twist_max_abs": 0.3
+    },
+    "upper_arm.L": {
+     "direction_max": 0.028,
+     "twist_median": 19.1,
+     "twist_p95_abs": 28.5,
+     "twist_max_abs": 33.6
+    },
+    "forearm.L": {
+     "direction_max": 0.028,
+     "twist_median": 20.6,
+     "twist_p95_abs": 29.1,
+     "twist_max_abs": 35.7
+    },
+    "hand.L": {
+     "direction_max": 0.028,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thumb.carpal.L": {
+     "direction_max": 0.028,
+     "twist_median": -5.6,
+     "twist_p95_abs": 11.3,
+     "twist_max_abs": 20.4
+    },
+    "thumb.01.L": {
+     "direction_max": 0.028,
+     "twist_median": -41.3,
+     "twist_p95_abs": 48.6,
+     "twist_max_abs": 75.5
+    },
+    "thumb.02.L": {
+     "direction_max": 0.028,
+     "twist_median": -36.2,
+     "twist_p95_abs": 43.6,
+     "twist_max_abs": 65.4
+    },
+    "thumb.03.L": {
+     "direction_max": 0.028,
+     "twist_median": -27.2,
+     "twist_p95_abs": 35.0,
+     "twist_max_abs": 59.2
+    },
+    "palm.01.L": {
+     "direction_max": 0.028,
+     "twist_median": 1.8,
+     "twist_p95_abs": 2.6,
+     "twist_max_abs": 7.6
+    },
+    "f_index.01.L": {
+     "direction_max": 0.028,
+     "twist_median": -13.4,
+     "twist_p95_abs": 16.7,
+     "twist_max_abs": 32.0
+    },
+    "f_index.02.L": {
+     "direction_max": 0.04,
+     "twist_median": -21.7,
+     "twist_p95_abs": 25.4,
+     "twist_max_abs": 37.6
+    },
+    "f_index.03.L": {
+     "direction_max": 0.028,
+     "twist_median": -29.5,
+     "twist_p95_abs": 34.5,
+     "twist_max_abs": 168.2
+    },
+    "palm.02.L": {
+     "direction_max": 0.028,
+     "twist_median": 5.3,
+     "twist_p95_abs": 5.7,
+     "twist_max_abs": 6.4
+    },
+    "f_middle.01.L": {
+     "direction_max": 0.028,
+     "twist_median": -15.4,
+     "twist_p95_abs": 18.4,
+     "twist_max_abs": 34.1
+    },
+    "f_middle.02.L": {
+     "direction_max": 0.028,
+     "twist_median": -17.8,
+     "twist_p95_abs": 21.1,
+     "twist_max_abs": 37.8
+    },
+    "f_middle.03.L": {
+     "direction_max": 0.034,
+     "twist_median": -26.1,
+     "twist_p95_abs": 30.6,
+     "twist_max_abs": 72.4
+    },
+    "palm.03.L": {
+     "direction_max": 0.028,
+     "twist_median": 0.8,
+     "twist_p95_abs": 1.0,
+     "twist_max_abs": 2.1
+    },
+    "f_ring.01.L": {
+     "direction_max": 0.028,
+     "twist_median": -6.1,
+     "twist_p95_abs": 6.8,
+     "twist_max_abs": 8.9
+    },
+    "f_ring.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -15.8,
+     "twist_p95_abs": 21.6,
+     "twist_max_abs": 57.1
+    },
+    "f_ring.03.L": {
+     "direction_max": 0.034,
+     "twist_median": -24.4,
+     "twist_p95_abs": 30.5,
+     "twist_max_abs": 64.9
+    },
+    "palm.04.L": {
+     "direction_max": 0.034,
+     "twist_median": -4.9,
+     "twist_p95_abs": 5.8,
+     "twist_max_abs": 8.7
+    },
+    "f_pinky.01.L": {
+     "direction_max": 0.034,
+     "twist_median": -14.0,
+     "twist_p95_abs": 16.4,
+     "twist_max_abs": 23.0
+    },
+    "f_pinky.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -21.4,
+     "twist_p95_abs": 28.8,
+     "twist_max_abs": 47.8
+    },
+    "f_pinky.03.L": {
+     "direction_max": 0.034,
+     "twist_median": -30.4,
+     "twist_p95_abs": 37.4,
+     "twist_max_abs": 57.1
+    }
+   }
+  },
+  "stance_varB": {
+   "worst_direction_difference_deg": 0.04,
+   "worst_joint_position_difference_mm": 0.001,
+   "bones_with_median_twist_over_15deg": [
+    "f_index.01.L",
+    "f_index.01.R",
+    "f_index.02.L",
+    "f_index.02.R",
+    "f_index.03.L",
+    "f_index.03.R",
+    "f_middle.01.L",
+    "f_middle.01.R",
+    "f_middle.02.L",
+    "f_middle.02.R",
+    "f_middle.03.L",
+    "f_middle.03.R",
+    "f_pinky.01.L",
+    "f_pinky.01.R",
+    "f_pinky.02.L",
+    "f_pinky.02.R",
+    "f_pinky.03.L",
+    "f_pinky.03.R",
+    "f_ring.01.L",
+    "f_ring.01.R",
+    "f_ring.02.L",
+    "f_ring.02.R",
+    "f_ring.03.L",
+    "f_ring.03.R",
+    "palm.01.L",
+    "palm.01.R",
+    "palm.02.L",
+    "palm.02.R",
+    "palm.03.L",
+    "palm.03.R",
+    "palm.04.L",
+    "palm.04.R",
+    "thumb.01.L",
+    "thumb.01.R",
+    "thumb.02.L",
+    "thumb.02.R",
+    "thumb.03.L",
+    "thumb.03.R",
+    "thumb.carpal.L",
+    "thumb.carpal.R"
+   ],
+   "bones_with_twist_over_15deg_on_any_frame": 45,
+   "per_bone": {
+    "pelvis": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "pelvis.R": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thigh.R": {
+     "direction_max": 0.028,
+     "twist_median": -0.4,
+     "twist_p95_abs": 4.0,
+     "twist_max_abs": 15.5
+    },
+    "shin.R": {
+     "direction_max": 0.034,
+     "twist_median": -1.4,
+     "twist_p95_abs": 5.0,
+     "twist_max_abs": 14.9
+    },
+    "foot.R": {
+     "direction_max": 0.034,
+     "twist_median": 7.5,
+     "twist_p95_abs": 11.7,
+     "twist_max_abs": 19.0
+    },
+    "heel.02.R": {
+     "direction_max": 0.028,
+     "twist_median": -4.6,
+     "twist_p95_abs": 7.7,
+     "twist_max_abs": 16.8
+    },
+    "pelvis.L": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thigh.L": {
+     "direction_max": 0.034,
+     "twist_median": -0.1,
+     "twist_p95_abs": 2.8,
+     "twist_max_abs": 8.7
+    },
+    "shin.L": {
+     "direction_max": 0.034,
+     "twist_median": 0.2,
+     "twist_p95_abs": 3.7,
+     "twist_max_abs": 8.0
+    },
+    "foot.L": {
+     "direction_max": 0.034,
+     "twist_median": -9.5,
+     "twist_p95_abs": 11.5,
+     "twist_max_abs": 13.7
+    },
+    "heel.02.L": {
+     "direction_max": 0.034,
+     "twist_median": 2.4,
+     "twist_p95_abs": 8.2,
+     "twist_max_abs": 11.3
+    },
+    "spine": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "spine.001": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "neck": {
+     "direction_max": 0.04,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "face": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "shoulder.R": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "upper_arm.R": {
+     "direction_max": 0.028,
+     "twist_median": 4.0,
+     "twist_p95_abs": 12.7,
+     "twist_max_abs": 17.6
+    },
+    "forearm.R": {
+     "direction_max": 0.028,
+     "twist_median": 0.1,
+     "twist_p95_abs": 12.2,
+     "twist_max_abs": 20.9
+    },
+    "hand.R": {
+     "direction_max": 0.028,
+     "twist_median": -0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thumb.carpal.R": {
+     "direction_max": 0.034,
+     "twist_median": 69.4,
+     "twist_p95_abs": 73.4,
+     "twist_max_abs": 77.4
+    },
+    "thumb.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 68.3,
+     "twist_p95_abs": 74.1,
+     "twist_max_abs": 87.1
+    },
+    "thumb.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 77.2,
+     "twist_p95_abs": 83.4,
+     "twist_max_abs": 105.2
+    },
+    "thumb.03.R": {
+     "direction_max": 0.028,
+     "twist_median": 81.4,
+     "twist_p95_abs": 88.3,
+     "twist_max_abs": 107.5
+    },
+    "palm.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 89.9,
+     "twist_p95_abs": 91.2,
+     "twist_max_abs": 96.2
+    },
+    "f_index.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 96.3,
+     "twist_p95_abs": 100.8,
+     "twist_max_abs": 135.7
+    },
+    "f_index.02.R": {
+     "direction_max": 0.034,
+     "twist_median": 95.8,
+     "twist_p95_abs": 101.4,
+     "twist_max_abs": 155.2
+    },
+    "f_index.03.R": {
+     "direction_max": 0.028,
+     "twist_median": 97.5,
+     "twist_p95_abs": 103.7,
+     "twist_max_abs": 156.1
+    },
+    "palm.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 90.5,
+     "twist_p95_abs": 90.8,
+     "twist_max_abs": 91.7
+    },
+    "f_middle.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 92.1,
+     "twist_p95_abs": 95.3,
+     "twist_max_abs": 102.4
+    },
+    "f_middle.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 94.5,
+     "twist_p95_abs": 99.3,
+     "twist_max_abs": 115.3
+    },
+    "f_middle.03.R": {
+     "direction_max": 0.028,
+     "twist_median": 94.8,
+     "twist_p95_abs": 99.9,
+     "twist_max_abs": 122.8
+    },
+    "palm.03.R": {
+     "direction_max": 0.028,
+     "twist_median": 90.1,
+     "twist_p95_abs": 90.6,
+     "twist_max_abs": 95.1
+    },
+    "f_ring.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 88.3,
+     "twist_p95_abs": 90.5,
+     "twist_max_abs": 100.4
+    },
+    "f_ring.02.R": {
+     "direction_max": 0.034,
+     "twist_median": 87.9,
+     "twist_p95_abs": 91.9,
+     "twist_max_abs": 156.7
+    },
+    "f_ring.03.R": {
+     "direction_max": 0.034,
+     "twist_median": 86.6,
+     "twist_p95_abs": 91.5,
+     "twist_max_abs": 157.9
+    },
+    "palm.04.R": {
+     "direction_max": 0.028,
+     "twist_median": 89.7,
+     "twist_p95_abs": 91.3,
+     "twist_max_abs": 99.6
+    },
+    "f_pinky.01.R": {
+     "direction_max": 0.028,
+     "twist_median": 82.3,
+     "twist_p95_abs": 89.7,
+     "twist_max_abs": 167.9
+    },
+    "f_pinky.02.R": {
+     "direction_max": 0.028,
+     "twist_median": 82.1,
+     "twist_p95_abs": 89.8,
+     "twist_max_abs": 164.8
+    },
+    "f_pinky.03.R": {
+     "direction_max": 0.034,
+     "twist_median": 82.4,
+     "twist_p95_abs": 91.7,
+     "twist_max_abs": 169.1
+    },
+    "shoulder.L": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "upper_arm.L": {
+     "direction_max": 0.028,
+     "twist_median": -4.5,
+     "twist_p95_abs": 9.0,
+     "twist_max_abs": 11.0
+    },
+    "forearm.L": {
+     "direction_max": 0.028,
+     "twist_median": -1.0,
+     "twist_p95_abs": 7.5,
+     "twist_max_abs": 13.6
+    },
+    "hand.L": {
+     "direction_max": 0.034,
+     "twist_median": 0.0,
+     "twist_p95_abs": 0.0,
+     "twist_max_abs": 0.0
+    },
+    "thumb.carpal.L": {
+     "direction_max": 0.034,
+     "twist_median": -68.8,
+     "twist_p95_abs": 72.2,
+     "twist_max_abs": 75.8
+    },
+    "thumb.01.L": {
+     "direction_max": 0.034,
+     "twist_median": -67.0,
+     "twist_p95_abs": 73.1,
+     "twist_max_abs": 85.2
+    },
+    "thumb.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -76.5,
+     "twist_p95_abs": 83.6,
+     "twist_max_abs": 97.0
+    },
+    "thumb.03.L": {
+     "direction_max": 0.028,
+     "twist_median": -81.0,
+     "twist_p95_abs": 88.4,
+     "twist_max_abs": 103.8
+    },
+    "palm.01.L": {
+     "direction_max": 0.034,
+     "twist_median": -90.1,
+     "twist_p95_abs": 91.7,
+     "twist_max_abs": 95.7
+    },
+    "f_index.01.L": {
+     "direction_max": 0.034,
+     "twist_median": -97.9,
+     "twist_p95_abs": 103.6,
+     "twist_max_abs": 125.8
+    },
+    "f_index.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -98.2,
+     "twist_p95_abs": 103.9,
+     "twist_max_abs": 120.2
+    },
+    "f_index.03.L": {
+     "direction_max": 0.034,
+     "twist_median": -99.9,
+     "twist_p95_abs": 106.5,
+     "twist_max_abs": 163.6
+    },
+    "palm.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -90.5,
+     "twist_p95_abs": 90.8,
+     "twist_max_abs": 92.6
+    },
+    "f_middle.01.L": {
+     "direction_max": 0.028,
+     "twist_median": -93.0,
+     "twist_p95_abs": 97.6,
+     "twist_max_abs": 108.7
+    },
+    "f_middle.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -95.2,
+     "twist_p95_abs": 99.5,
+     "twist_max_abs": 110.3
+    },
+    "f_middle.03.L": {
+     "direction_max": 0.034,
+     "twist_median": -95.7,
+     "twist_p95_abs": 100.4,
+     "twist_max_abs": 115.9
+    },
+    "palm.03.L": {
+     "direction_max": 0.028,
+     "twist_median": -90.1,
+     "twist_p95_abs": 90.6,
+     "twist_max_abs": 92.1
+    },
+    "f_ring.01.L": {
+     "direction_max": 0.034,
+     "twist_median": -88.0,
+     "twist_p95_abs": 90.1,
+     "twist_max_abs": 94.4
+    },
+    "f_ring.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -87.8,
+     "twist_p95_abs": 91.6,
+     "twist_max_abs": 115.8
+    },
+    "f_ring.03.L": {
+     "direction_max": 0.034,
+     "twist_median": -86.7,
+     "twist_p95_abs": 91.0,
+     "twist_max_abs": 127.9
+    },
+    "palm.04.L": {
+     "direction_max": 0.034,
+     "twist_median": -89.9,
+     "twist_p95_abs": 92.0,
+     "twist_max_abs": 96.0
+    },
+    "f_pinky.01.L": {
+     "direction_max": 0.034,
+     "twist_median": -81.4,
+     "twist_p95_abs": 87.9,
+     "twist_max_abs": 105.3
+    },
+    "f_pinky.02.L": {
+     "direction_max": 0.034,
+     "twist_median": -81.5,
+     "twist_p95_abs": 90.1,
+     "twist_max_abs": 114.3
+    },
+    "f_pinky.03.L": {
+     "direction_max": 0.034,
+     "twist_median": -82.1,
+     "twist_p95_abs": 91.2,
+     "twist_max_abs": 114.9
+    }
+   }
+  }
+ },
+ "twist_vs_Tpose_build (median, p95 abs) right side": {
+  "today_A": {
+   "pelvis": [
+    0.0,
+    0.0
+   ],
+   "pelvis.R": [
+    0.0,
+    0.0
+   ],
+   "thigh.R": [
+    0.0,
+    0.0
+   ],
+   "shin.R": [
+    0.0,
+    0.0
+   ],
+   "foot.R": [
+    0.0,
+    0.0
+   ],
+   "heel.02.R": [
+    0.0,
+    0.0
+   ],
+   "spine": [
+    0.0,
+    0.0
+   ],
+   "spine.001": [
+    0.0,
+    0.0
+   ],
+   "neck": [
+    0.0,
+    0.0
+   ],
+   "face": [
+    0.0,
+    0.0
+   ],
+   "shoulder.R": [
+    0.0,
+    0.0
+   ],
+   "upper_arm.R": [
+    -1.1,
+    28.8
+   ],
+   "forearm.R": [
+    -1.1,
+    28.4
+   ],
+   "hand.R": [
+    -0.0,
+    0.0
+   ],
+   "thumb.carpal.R": [
+    -68.9,
+    72.9
+   ],
+   "thumb.01.R": [
+    -68.9,
+    72.9
+   ],
+   "thumb.02.R": [
+    -68.9,
+    72.9
+   ],
+   "thumb.03.R": [
+    -68.9,
+    72.9
+   ],
+   "palm.01.R": [
+    -89.7,
+    91.0
+   ],
+   "f_index.01.R": [
+    -97.9,
+    102.5
+   ],
+   "f_index.02.R": [
+    -97.9,
+    102.5
+   ],
+   "f_index.03.R": [
+    -97.9,
+    102.5
+   ],
+   "palm.02.R": [
+    -90.1,
+    90.4
+   ],
+   "f_middle.01.R": [
+    -93.0,
+    94.5
+   ],
+   "f_middle.02.R": [
+    -93.0,
+    94.5
+   ],
+   "f_middle.03.R": [
+    -93.0,
+    94.5
+   ],
+   "palm.03.R": [
+    -89.7,
+    90.1
+   ],
+   "f_ring.01.R": [
+    -86.4,
+    90.1
+   ],
+   "f_ring.02.R": [
+    -86.4,
+    90.1
+   ],
+   "f_ring.03.R": [
+    -86.4,
+    90.1
+   ],
+   "palm.04.R": [
+    -89.3,
+    90.7
+   ],
+   "f_pinky.01.R": [
+    -81.9,
+    90.5
+   ],
+   "f_pinky.02.R": [
+    -81.9,
+    90.5
+   ],
+   "f_pinky.03.R": [
+    -81.9,
+    90.5
+   ]
+  },
+  "stance_varA": {
+   "pelvis": [
+    0.0,
+    0.0
+   ],
+   "pelvis.R": [
+    0.0,
+    0.0
+   ],
+   "thigh.R": [
+    -10.8,
+    14.4
+   ],
+   "shin.R": [
+    -9.7,
+    13.3
+   ],
+   "foot.R": [
+    7.5,
+    11.7
+   ],
+   "heel.02.R": [
+    -4.5,
+    7.5
+   ],
+   "spine": [
+    0.0,
+    0.0
+   ],
+   "spine.001": [
+    0.0,
+    0.0
+   ],
+   "neck": [
+    0.0,
+    0.0
+   ],
+   "face": [
+    0.0,
+    0.0
+   ],
+   "shoulder.R": [
+    -0.1,
+    0.2
+   ],
+   "upper_arm.R": [
+    -20.8,
+    25.6
+   ],
+   "forearm.R": [
+    -22.4,
+    30.0
+   ],
+   "hand.R": [
+    -0.0,
+    0.0
+   ],
+   "thumb.carpal.R": [
+    -64.2,
+    74.8
+   ],
+   "thumb.01.R": [
+    -28.3,
+    39.4
+   ],
+   "thumb.02.R": [
+    -33.8,
+    47.8
+   ],
+   "thumb.03.R": [
+    -43.0,
+    57.2
+   ],
+   "palm.01.R": [
+    -91.5,
+    92.8
+   ],
+   "f_index.01.R": [
+    -85.2,
+    88.6
+   ],
+   "f_index.02.R": [
+    -76.9,
+    80.8
+   ],
+   "f_index.03.R": [
+    -69.2,
+    74.7
+   ],
+   "palm.02.R": [
+    -95.5,
+    95.6
+   ],
+   "f_middle.01.R": [
+    -78.7,
+    81.6
+   ],
+   "f_middle.02.R": [
+    -76.0,
+    79.7
+   ],
+   "f_middle.03.R": [
+    -68.2,
+    73.2
+   ],
+   "palm.03.R": [
+    -90.5,
+    91.0
+   ],
+   "f_ring.01.R": [
+    -80.5,
+    85.2
+   ],
+   "f_ring.02.R": [
+    -70.2,
+    78.9
+   ],
+   "f_ring.03.R": [
+    -62.5,
+    73.2
+   ],
+   "palm.04.R": [
+    -84.3,
+    86.2
+   ],
+   "f_pinky.01.R": [
+    -67.9,
+    78.4
+   ],
+   "f_pinky.02.R": [
+    -60.6,
+    72.7
+   ],
+   "f_pinky.03.R": [
+    -51.2,
+    65.2
+   ]
+  },
+  "stance_varB": {
+   "pelvis": [
+    0.0,
+    0.0
+   ],
+   "pelvis.R": [
+    0.0,
+    0.0
+   ],
+   "thigh.R": [
+    -0.4,
+    4.0
+   ],
+   "shin.R": [
+    -1.4,
+    5.0
+   ],
+   "foot.R": [
+    7.5,
+    11.7
+   ],
+   "heel.02.R": [
+    -4.6,
+    7.7
+   ],
+   "spine": [
+    0.0,
+    0.0
+   ],
+   "spine.001": [
+    0.0,
+    0.0
+   ],
+   "neck": [
+    0.0,
+    0.0
+   ],
+   "face": [
+    0.0,
+    0.0
+   ],
+   "shoulder.R": [
+    0.0,
+    0.0
+   ],
+   "upper_arm.R": [
+    2.9,
+    16.3
+   ],
+   "forearm.R": [
+    -0.6,
+    19.5
+   ],
+   "hand.R": [
+    -0.0,
+    0.0
+   ],
+   "thumb.carpal.R": [
+    0.5,
+    0.5
+   ],
+   "thumb.01.R": [
+    -0.8,
+    4.5
+   ],
+   "thumb.02.R": [
+    8.3,
+    13.5
+   ],
+   "thumb.03.R": [
+    12.5,
+    18.3
+   ],
+   "palm.01.R": [
+    0.2,
+    0.5
+   ],
+   "f_index.01.R": [
+    -1.6,
+    3.2
+   ],
+   "f_index.02.R": [
+    -1.7,
+    8.6
+   ],
+   "f_index.03.R": [
+    -0.2,
+    8.7
+   ],
+   "palm.02.R": [
+    0.4,
+    0.6
+   ],
+   "f_middle.01.R": [
+    -0.7,
+    4.4
+   ],
+   "f_middle.02.R": [
+    1.5,
+    6.6
+   ],
+   "f_middle.03.R": [
+    1.7,
+    7.6
+   ],
+   "palm.03.R": [
+    0.4,
+    0.5
+   ],
+   "f_ring.01.R": [
+    1.9,
+    3.0
+   ],
+   "f_ring.02.R": [
+    1.6,
+    5.3
+   ],
+   "f_ring.03.R": [
+    0.2,
+    7.5
+   ],
+   "palm.04.R": [
+    0.4,
+    0.7
+   ],
+   "f_pinky.01.R": [
+    0.4,
+    2.3
+   ],
+   "f_pinky.02.R": [
+    0.3,
+    4.5
+   ],
+   "f_pinky.03.R": [
+    0.8,
+    7.9
+   ]
+  }
+ },
+ "wrist_twist_from_rest_circular_mean_deg (R, L)": {
+  "today_A": [
+   179.3,
+   -169.1
+  ],
+  "today_T": [
+   -45.3,
+   56.9
+  ],
+  "stance_varA": [
+   -137.0,
+   149.2
+  ],
+  "stance_varB": [
+   -46.0,
+   58.0
+  ]
+ },
+ "wrist_twist_offset_vs_varB_circular_mean_deg (R, L)": {
+  "today_A": [
+   -135.2,
+   133.3
+  ],
+  "today_T": [
+   3.8,
+   -1.2
+  ],
+  "stance_varA": [
+   -90.9,
+   91.1
+  ],
+  "stance_varB": [
+   0.0,
+   0.0
+  ]
+ },
+ "sudden_axis_jumps_total": {
+  "today_A": 702,
+  "today_T": 642,
+  "stance_varA": 700,
+  "stance_varB": 635
+ },
+ "pointing_error_max_deg": {
+  "today_A": 0.0,
+  "today_T": 0.0,
+  "stance_varA": 0.0,
+  "stance_varB": 0.0
+ },
+ "sudden_axis_jumps_over_60deg_per_frame (bone: count)": {
+  "today_A": {
+   "hand.R": 2,
+   "thumb.carpal.R": 3,
+   "thumb.01.R": 2,
+   "thumb.02.R": 5,
+   "thumb.03.R": 7,
+   "palm.01.R": 3,
+   "f_index.01.R": 6,
+   "f_index.02.R": 39,
+   "f_index.03.R": 78,
+   "palm.02.R": 2,
+   "f_middle.01.R": 6,
+   "f_middle.02.R": 58,
+   "f_middle.03.R": 99,
+   "palm.03.R": 2,
+   "f_ring.01.R": 6,
+   "f_ring.02.R": 48,
+   "f_ring.03.R": 81,
+   "palm.04.R": 2,
+   "f_pinky.01.R": 6,
+   "f_pinky.02.R": 44,
+   "f_pinky.03.R": 86,
+   "thumb.01.L": 2,
+   "thumb.02.L": 1,
+   "thumb.03.L": 1,
+   "palm.01.L": 1,
+   "f_index.02.L": 8,
+   "f_index.03.L": 39,
+   "f_middle.01.L": 1,
+   "f_middle.02.L": 6,
+   "f_middle.03.L": 23,
+   "f_ring.02.L": 7,
+   "f_ring.03.L": 10,
+   "f_pinky.02.L": 7,
+   "f_pinky.03.L": 11
+  },
+  "today_T": {
+   "hand.R": 2,
+   "thumb.carpal.R": 1,
+   "thumb.01.R": 1,
+   "thumb.02.R": 3,
+   "thumb.03.R": 8,
+   "palm.01.R": 1,
+   "f_index.01.R": 3,
+   "f_index.02.R": 31,
+   "f_index.03.R": 68,
+   "palm.02.R": 1,
+   "f_middle.01.R": 2,
+   "f_middle.02.R": 45,
+   "f_middle.03.R": 93,
+   "palm.03.R": 2,
+   "f_ring.01.R": 6,
+   "f_ring.02.R": 44,
+   "f_ring.03.R": 80,
+   "palm.04.R": 2,
+   "f_pinky.01.R": 3,
+   "f_pinky.02.R": 41,
+   "f_pinky.03.R": 87,
+   "thumb.01.L": 2,
+   "thumb.02.L": 1,
+   "thumb.03.L": 1,
+   "palm.01.L": 1,
+   "f_index.02.L": 9,
+   "f_index.03.L": 30,
+   "f_middle.02.L": 11,
+   "f_middle.03.L": 23,
+   "f_ring.02.L": 9,
+   "f_ring.03.L": 12,
+   "f_pinky.01.L": 1,
+   "f_pinky.02.L": 6,
+   "f_pinky.03.L": 12
+  },
+  "stance_varA": {
+   "hand.R": 2,
+   "thumb.carpal.R": 2,
+   "thumb.01.R": 3,
+   "thumb.02.R": 5,
+   "thumb.03.R": 8,
+   "palm.01.R": 3,
+   "f_index.01.R": 3,
+   "f_index.02.R": 34,
+   "f_index.03.R": 73,
+   "palm.02.R": 2,
+   "f_middle.01.R": 6,
+   "f_middle.02.R": 59,
+   "f_middle.03.R": 99,
+   "palm.03.R": 2,
+   "f_ring.01.R": 6,
+   "f_ring.02.R": 51,
+   "f_ring.03.R": 86,
+   "palm.04.R": 2,
+   "f_pinky.01.R": 5,
+   "f_pinky.02.R": 43,
+   "f_pinky.03.R": 94,
+   "thumb.01.L": 2,
+   "thumb.02.L": 3,
+   "thumb.03.L": 2,
+   "palm.01.L": 1,
+   "f_index.02.L": 9,
+   "f_index.03.L": 31,
+   "f_middle.02.L": 8,
+   "f_middle.03.L": 23,
+   "f_ring.02.L": 7,
+   "f_ring.03.L": 8,
+   "f_pinky.02.L": 6,
+   "f_pinky.03.L": 12
+  },
+  "stance_varB": {
+   "hand.R": 2,
+   "thumb.carpal.R": 1,
+   "thumb.01.R": 3,
+   "thumb.02.R": 5,
+   "thumb.03.R": 9,
+   "palm.01.R": 1,
+   "f_index.01.R": 6,
+   "f_index.02.R": 31,
+   "f_index.03.R": 68,
+   "palm.02.R": 1,
+   "f_middle.01.R": 4,
+   "f_middle.02.R": 45,
+   "f_middle.03.R": 93,
+   "palm.03.R": 2,
+   "f_ring.01.R": 6,
+   "f_ring.02.R": 46,
+   "f_ring.03.R": 80,
+   "palm.04.R": 2,
+   "f_pinky.01.R": 3,
+   "f_pinky.02.R": 40,
+   "f_pinky.03.R": 88,
+   "thumb.01.L": 1,
+   "thumb.02.L": 3,
+   "thumb.03.L": 2,
+   "palm.01.L": 1,
+   "f_index.02.L": 8,
+   "f_index.03.L": 24,
+   "f_middle.02.L": 11,
+   "f_middle.03.L": 18,
+   "f_ring.02.L": 6,
+   "f_ring.03.L": 10,
+   "f_pinky.01.L": 1,
+   "f_pinky.02.L": 4,
+   "f_pinky.03.L": 10
+  }
+ },
+ "wrist_twist_from_rest_deg (median R, median L, p5..p95 R)": {
+  "today_A": [
+   149.5,
+   -148.6,
+   [
+    -164.9,
+    173.7
+   ]
+  ],
+  "today_T": [
+   -58.8,
+   58.9,
+   [
+    -91.0,
+    77.5
+   ]
+  ],
+  "stance_varA": [
+   -146.3,
+   147.2,
+   [
+    -173.2,
+    163.6
+   ]
+  ],
+  "stance_varB": [
+   -59.6,
+   61.2,
+   [
+    -91.8,
+    61.3
+   ]
+  ]
+ }
+}

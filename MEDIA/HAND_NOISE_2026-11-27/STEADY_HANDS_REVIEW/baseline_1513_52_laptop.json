@@ -1,0 +1,190 @@
+{
+ "blender": "5.2.0 LTS",
+ "addon": "1.5.13",
+ "takes": {
+  "2026-11-16_16-01-48": {
+   "spawn": [
+    "FINISHED"
+   ],
+   "markers": 81,
+   "frames": 3600,
+   "fps": 60,
+   "raw": "1ff4397c6657a4f6",
+   "empties_equal_loader_right_hand_mm_max": 0.0,
+   "hand_wrist_on_body_wrist_mm_max": 0.0,
+   "lock_default": [
+    [
+     "FINISHED"
+    ],
+    "7198c3ac3232c79c",
+    "Locked 92 foot plants (55 left, 37 right): 9070 frames held "
+   ],
+   "lock_default_markers_changed": 81,
+   "lock_default_hand_points_changed": 44,
+   "unlock": [
+    [
+     "FINISHED"
+    ],
+    "1ff4397c6657a4f6"
+   ],
+   "unlock_again": "refused: Error: Nothing to unlock \u2014 Lock Feet hasn't run on this take",
+   "lock_contact_0.03": [
+    [
+     "FINISHED"
+    ],
+    "51ab2e78e4a2389f"
+   ],
+   "lock_default_again": [
+    [
+     "FINISHED"
+    ],
+    "7198c3ac3232c79c"
+   ],
+   "unlock_last": [
+    [
+     "FINISHED"
+    ],
+    "1ff4397c6657a4f6"
+   ],
+   "seconds": 6.7
+  },
+  "2026-11-18_15-46-32": {
+   "spawn": [
+    "FINISHED"
+   ],
+   "markers": 81,
+   "frames": 3600,
+   "fps": 60,
+   "raw": "b56188a866ef0438",
+   "empties_equal_loader_right_hand_mm_max": 0.0,
+   "hand_wrist_on_body_wrist_mm_max": 0.0,
+   "lock_default": [
+    [
+     "FINISHED"
+    ],
+    "c29fa28e6fcb474a",
+    "Locked 129 foot plants (67 left, 62 right): 9462 frames held"
+   ],
+   "lock_default_markers_changed": 81,
+   "lock_default_hand_points_changed": 44,
+   "unlock": [
+    [
+     "FINISHED"
+    ],
+    "b56188a866ef0438"
+   ],
+   "unlock_again": "refused: Error: Nothing to unlock \u2014 Lock Feet hasn't run on this take",
+   "lock_contact_0.03": [
+    [
+     "FINISHED"
+    ],
+    "180845b1f9fa04ef"
+   ],
+   "lock_default_again": [
+    [
+     "FINISHED"
+    ],
+    "c29fa28e6fcb474a"
+   ],
+   "unlock_last": [
+    [
+     "FINISHED"
+    ],
+    "b56188a866ef0438"
+   ],
+   "seconds": 6.5
+  },
+  "2026-11-18_16-02-38": {
+   "spawn": [
+    "FINISHED"
+   ],
+   "markers": 81,
+   "frames": 3600,
+   "fps": 60,
+   "raw": "2217cb5a1137ecea",
+   "empties_equal_loader_right_hand_mm_max": 0.0,
+   "hand_wrist_on_body_wrist_mm_max": 0.0,
+   "lock_default": [
+    [
+     "FINISHED"
+    ],
+    "d0c0c526147f12d5",
+    "Locked 90 foot plants (29 left, 61 right): 5966 frames held "
+   ],
+   "lock_default_markers_changed": 81,
+   "lock_default_hand_points_changed": 44,
+   "unlock": [
+    [
+     "FINISHED"
+    ],
+    "2217cb5a1137ecea"
+   ],
+   "unlock_again": "refused: Error: Nothing to unlock \u2014 Lock Feet hasn't run on this take",
+   "lock_contact_0.03": [
+    [
+     "FINISHED"
+    ],
+    "2239d26c4d7732b4"
+   ],
+   "lock_default_again": [
+    [
+     "FINISHED"
+    ],
+    "d0c0c526147f12d5"
+   ],
+   "unlock_last": [
+    [
+     "FINISHED"
+    ],
+    "2217cb5a1137ecea"
+   ],
+   "seconds": 6.4
+  },
+  "2026-11-25_15-19-23": {
+   "spawn": [
+    "FINISHED"
+   ],
+   "markers": 81,
+   "frames": 3600,
+   "fps": 60,
+   "raw": "a21e72e71a6992d5",
+   "empties_equal_loader_right_hand_mm_max": 0.0,
+   "hand_wrist_on_body_wrist_mm_max": 0.0,
+   "lock_default": [
+    [
+     "FINISHED"
+    ],
+    "7845f1c08aeb7d1e",
+    "Locked 137 foot plants (61 left, 76 right): 7828 frames held"
+   ],
+   "lock_default_markers_changed": 81,
+   "lock_default_hand_points_changed": 44,
+   "unlock": [
+    [
+     "FINISHED"
+    ],
+    "a21e72e71a6992d5"
+   ],
+   "unlock_again": "refused: Error: Nothing to unlock \u2014 Lock Feet hasn't run on this take",
+   "lock_contact_0.03": [
+    [
+     "FINISHED"
+    ],
+    "fc61dbd93fd738c2"
+   ],
+   "lock_default_again": [
+    [
+     "FINISHED"
+    ],
+    "7845f1c08aeb7d1e"
+   ],
+   "unlock_last": [
+    [
+     "FINISHED"
+    ],
+    "a21e72e71a6992d5"
+   ],
+   "seconds": 6.4
+  }
+ }
+}

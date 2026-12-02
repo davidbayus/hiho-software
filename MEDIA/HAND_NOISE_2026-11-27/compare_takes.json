@@ -1,0 +1,102 @@
+{
+ "2026-11-16_16-01-48": {
+  "right": {
+   "palm_shape_error_mm_p50_p90": [
+    7.5,
+    14.1
+   ],
+   "pip_dip_sideways_deg_median_joint": 8.7,
+   "fingertip_shake_mm_per_frame_p50": 3.7,
+   "tangled_frames_pct": 5.4
+  },
+  "left": {
+   "palm_shape_error_mm_p50_p90": [
+    8.5,
+    14.5
+   ],
+   "pip_dip_sideways_deg_median_joint": 10.0,
+   "fingertip_shake_mm_per_frame_p50": 4.4,
+   "tangled_frames_pct": 4.8
+  }
+ },
+ "2026-11-18_15-46-32": {
+  "right": {
+   "palm_shape_error_mm_p50_p90": [
+    4.1,
+    9.9
+   ],
+   "pip_dip_sideways_deg_median_joint": 7.9,
+   "fingertip_shake_mm_per_frame_p50": 2.9,
+   "tangled_frames_pct": 4.6
+  },
+  "left": {
+   "palm_shape_error_mm_p50_p90": [
+    7.4,
+    12.5
+   ],
+   "pip_dip_sideways_deg_median_joint": 11.7,
+   "fingertip_shake_mm_per_frame_p50": 3.9,
+   "tangled_frames_pct": 3.8
+  }
+ },
+ "2026-11-18_16-02-38": {
+  "right": {
+   "palm_shape_error_mm_p50_p90": [
+    2.4,
+    4.4
+   ],
+   "pip_dip_sideways_deg_median_joint": 7.2,
+   "fingertip_shake_mm_per_frame_p50": 1.7,
+   "tangled_frames_pct": 0.0
+  },
+  "left": {
+   "palm_shape_error_mm_p50_p90": [
+    4.6,
+    7.2
+   ],
+   "pip_dip_sideways_deg_median_joint": 11.6,
+   "fingertip_shake_mm_per_frame_p50": 2.3,
+   "tangled_frames_pct": 0.1
+  }
+ },
+ "2026-11-25_15-19-23": {
+  "right": {
+   "palm_shape_error_mm_p50_p90": [
+    11.3,
+    23.2
+   ],
+   "pip_dip_sideways_deg_median_joint": 16.2,
+   "fingertip_shake_mm_per_frame_p50": 7.7,
+   "tangled_frames_pct": 18.4,
+   "tangled_at_1276": true,
+   "palm_err_1276": 36.7,
+   "sideways_joints_over_45_at_1276": 1,
+   "tangled_runs": {
+    "count": 173,
+    "longest": 30,
+    "median": 2
+   },
+   "tangled_stretch_around_1276_blender": [
+    1268,
+    1280
+   ]
+  },
+  "left": {
+   "palm_shape_error_mm_p50_p90": [
+    10.9,
+    27.7
+   ],
+   "pip_dip_sideways_deg_median_joint": 17.5,
+   "fingertip_shake_mm_per_frame_p50": 7.5,
+   "tangled_frames_pct": 24.3,
+   "tangled_at_1276": false,
+   "palm_err_1276": 6.9,
+   "sideways_joints_over_45_at_1276": 2,
+   "tangled_runs": {
+    "count": 205,
+    "longest": 29,
+    "median": 3
+   }
+  }
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "op": "hiho_proto.bake_modal",
+ "blender": "5.3.0",
+ "addon": [
+  1,
+  5,
+  14
+ ],
+ "before": {
+  "constraints": 77,
+  "action": null,
+  "frame": 50,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ },
+ "esc_run_returned": [
+  "RUNNING_MODAL"
+ ],
+ "mid_read_before_esc": {
+  "result": "running",
+  "started_at": 1796236216.669596,
+  "ticks": 4,
+  "other_events": 3,
+  "tick_times": [
+   0.002,
+   0.057,
+   0.111,
+   0.165
+  ]
+ },
+ "frame_seen_just_before_esc": 1045,
+ "after_esc": {
+  "constraints": 77,
+  "action": null,
+  "frame": 50,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ },
+ "esc_last": {
+  "result": "cancelled",
+  "started_at": 1796236216.669596,
+  "ticks": 4,
+  "other_events": 3,
+  "tick_times": [
+   0.002,
+   0.057,
+   0.111,
+   0.165
+  ],
+  "read": 1045,
+  "message": "Bake cancelled. Nothing changed."
+ },
+ "status_after_esc": "Bake cancelled. Nothing changed.",
+ "full_run_returned": [
+  "RUNNING_MODAL"
+ ],
+ "full_run_seconds_seen": 2.06,
+ "full_last": {
+  "result": "finished",
+  "started_at": 1796236218.386496,
+  "ticks": 14,
+  "other_events": 14,
+  "tick_times": [
+   0.02,
+   0.073,
+   0.128,
+   0.181,
+   0.236,
+   0.289,
+   0.344,
+   0.398,
+   0.452,
+   0.506,
+   0.56,
+   0.614,
+   0.668,
+   0.721
+  ],
+  "read": 3600,
+  "finished_at": 1796236220.419636
+ },
+ "after_full": {
+  "constraints": 0,
+  "action": "HIHO_MOCAP_Rig_2026-11-25_15-19-23_baked",
+  "frame": 1,
+  "empties": 82,
+  "hidden_empties": 82,
+  "actions_in_file": 82,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": false
+ },
+ "undo_returned": [
+  "FINISHED"
+ ],
+ "undo_error": "'bpy_prop_collection[key]: key \"HIHO_MOCAP_Rig_2026-11-25_15-19-23\" not found'"
+}

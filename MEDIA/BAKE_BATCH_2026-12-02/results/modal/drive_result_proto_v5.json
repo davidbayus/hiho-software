@@ -1,0 +1,111 @@
+{
+ "op": "hiho_proto.bake_modal",
+ "blender": "5.3.0",
+ "addon": [
+  1,
+  5,
+  14
+ ],
+ "before": {
+  "constraints": 77,
+  "action": null,
+  "frame": 50,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ },
+ "esc_run_returned": [
+  "RUNNING_MODAL"
+ ],
+ "mid_read_before_esc": {
+  "result": "running",
+  "started_at": 1796236248.50621,
+  "ticks": 4,
+  "other_events": 3,
+  "tick_times": [
+   0.012,
+   0.063,
+   0.117,
+   0.171
+  ]
+ },
+ "frame_seen_just_before_esc": 1056,
+ "after_esc": {
+  "constraints": 77,
+  "action": null,
+  "frame": 50,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ },
+ "esc_last": {
+  "result": "cancelled",
+  "started_at": 1796236248.50621,
+  "ticks": 4,
+  "other_events": 3,
+  "tick_times": [
+   0.012,
+   0.063,
+   0.117,
+   0.171
+  ],
+  "read": 1056,
+  "message": "Bake cancelled. Nothing changed."
+ },
+ "status_after_esc": "Bake cancelled. Nothing changed.",
+ "full_run_returned": [
+  "RUNNING_MODAL"
+ ],
+ "full_run_seconds_seen": 2.07,
+ "full_last": {
+  "result": "finished",
+  "started_at": 1796236250.240308,
+  "ticks": 14,
+  "other_events": 14,
+  "tick_times": [
+   0.02,
+   0.074,
+   0.129,
+   0.182,
+   0.237,
+   0.291,
+   0.345,
+   0.399,
+   0.454,
+   0.508,
+   0.563,
+   0.616,
+   0.671,
+   0.724
+  ],
+  "read": 3600,
+  "finished_at": 1796236252.287047
+ },
+ "after_full": {
+  "constraints": 0,
+  "action": "HIHO_MOCAP_Rig_2026-11-25_15-19-23_baked",
+  "frame": 1,
+  "empties": 82,
+  "hidden_empties": 82,
+  "actions_in_file": 82,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": false
+ },
+ "undo_returned": [
+  "FINISHED"
+ ],
+ "after_undo": {
+  "constraints": 77,
+  "action": null,
+  "frame": 1,
+  "empties": 82,
+  "hidden_empties": 0,
+  "actions_in_file": 81,
+  "active": "HIHO_MOCAP_Rig_2026-11-25_15-19-23",
+  "basis_identity": true
+ }
+}

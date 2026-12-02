@@ -1,0 +1,26 @@
+{
+  "metarig height m": 1.98,
+  "upper arm drop below horizontal deg": 28.0,
+  "palm normal (x,y,z)": [
+    0.558,
+    -0.013,
+    -0.829
+  ],
+  "tip gaps mm (true 3D)": {
+    "index-middle": 23.8,
+    "middle-ring": 30.6,
+    "ring-pinky": 38.2
+  },
+  "tip gaps mm seen from front (X,Z)": {
+    "index-middle": 11.1,
+    "middle-ring": 11.9,
+    "ring-pinky": 26.6
+  },
+  "finger curl, first to last bone, deg": {
+    "index": 22.4,
+    "middle": 20.7,
+    "ring": 27.3,
+    "pinky": 15.3
+  },
+  "wrist to middle tip mm": 202.7
+}

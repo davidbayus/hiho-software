@@ -1,0 +1,428 @@
+{
+ "takes": {
+  "2026-11-16_16-01-48": {
+   "right": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     8.3,
+     0.0
+    ],
+    "any_finger_bridged_pct": 32.8,
+    "any_finger_fallback_pct": 17.4,
+    "bridged_pct_by_finger": {
+     "index": 25.5,
+     "middle": 18.5,
+     "ring": 16.2,
+     "pinky": 17.3,
+     "thumb": 22.2
+    },
+    "palm_untrusted_pct": 4.8,
+    "kept_frames_moved_mm_p50_p95": [
+     1.38,
+     2.75
+    ],
+    "shake_mm_before_after": [
+     3.85,
+     2.78
+    ],
+    "tip_jump_mm_max_before_after": [
+     258.3,
+     22.4
+    ],
+    "tip_jump_mm_p99_after": 11.8,
+    "wrist_past_right_angle_pct_before_after": [
+     0.72,
+     0.11
+    ],
+    "wrist_bend_max_after": 96.0,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     0.72,
+     22.44
+    ],
+    "fingerprint": "42b09eb3abcb6e52"
+   },
+   "left": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     5.8,
+     0.0
+    ],
+    "any_finger_bridged_pct": 31.2,
+    "any_finger_fallback_pct": 7.1,
+    "bridged_pct_by_finger": {
+     "index": 20.7,
+     "middle": 14.1,
+     "ring": 13.6,
+     "pinky": 15.3,
+     "thumb": 19.8
+    },
+    "palm_untrusted_pct": 3.4,
+    "kept_frames_moved_mm_p50_p95": [
+     1.67,
+     3.18
+    ],
+    "shake_mm_before_after": [
+     4.17,
+     3.05
+    ],
+    "tip_jump_mm_max_before_after": [
+     151.0,
+     25.0
+    ],
+    "tip_jump_mm_p99_after": 12.6,
+    "wrist_past_right_angle_pct_before_after": [
+     0.42,
+     0.0
+    ],
+    "wrist_bend_max_after": 71.0,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     0.91,
+     6.99
+    ],
+    "fingerprint": "967daafd88f69612"
+   }
+  },
+  "2026-11-18_15-46-32": {
+   "right": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     6.5,
+     0.0
+    ],
+    "any_finger_bridged_pct": 21.5,
+    "any_finger_fallback_pct": 8.5,
+    "bridged_pct_by_finger": {
+     "index": 16.3,
+     "middle": 12.6,
+     "ring": 12.4,
+     "pinky": 14.4,
+     "thumb": 13.8
+    },
+    "palm_untrusted_pct": 2.0,
+    "kept_frames_moved_mm_p50_p95": [
+     1.28,
+     2.7
+    ],
+    "shake_mm_before_after": [
+     2.8,
+     2.16
+    ],
+    "tip_jump_mm_max_before_after": [
+     129.4,
+     33.3
+    ],
+    "tip_jump_mm_p99_after": 10.8,
+    "wrist_past_right_angle_pct_before_after": [
+     1.22,
+     0.0
+    ],
+    "wrist_bend_max_after": 81.6,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     0.72,
+     6.86
+    ],
+    "fingerprint": "2656a53bd17212a2"
+   },
+   "left": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     6.6,
+     0.0
+    ],
+    "any_finger_bridged_pct": 44.6,
+    "any_finger_fallback_pct": 11.0,
+    "bridged_pct_by_finger": {
+     "index": 28.2,
+     "middle": 17.6,
+     "ring": 19.0,
+     "pinky": 24.6,
+     "thumb": 26.8
+    },
+    "palm_untrusted_pct": 1.1,
+    "kept_frames_moved_mm_p50_p95": [
+     1.65,
+     3.62
+    ],
+    "shake_mm_before_after": [
+     4.01,
+     2.91
+    ],
+    "tip_jump_mm_max_before_after": [
+     108.2,
+     19.8
+    ],
+    "tip_jump_mm_p99_after": 11.1,
+    "wrist_past_right_angle_pct_before_after": [
+     0.22,
+     0.08
+    ],
+    "wrist_bend_max_after": 95.1,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     0.96,
+     4.36
+    ],
+    "fingerprint": "7f43c7db94c864b5"
+   }
+  },
+  "2026-11-18_16-02-38": {
+   "right": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     0.1,
+     0.0
+    ],
+    "any_finger_bridged_pct": 0.9,
+    "any_finger_fallback_pct": 0.0,
+    "bridged_pct_by_finger": {
+     "index": 0.2,
+     "middle": 0.0,
+     "ring": 0.0,
+     "pinky": 0.6,
+     "thumb": 0.0
+    },
+    "palm_untrusted_pct": 0.0,
+    "kept_frames_moved_mm_p50_p95": [
+     1.22,
+     2.13
+    ],
+    "shake_mm_before_after": [
+     1.71,
+     1.54
+    ],
+    "tip_jump_mm_max_before_after": [
+     13.4,
+     9.5
+    ],
+    "tip_jump_mm_p99_after": 5.7,
+    "wrist_past_right_angle_pct_before_after": [
+     0.0,
+     0.0
+    ],
+    "wrist_bend_max_after": 37.0,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     0.6,
+     1.69
+    ],
+    "fingerprint": "2a63b534b8fee294"
+   },
+   "left": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     0.2,
+     0.0
+    ],
+    "any_finger_bridged_pct": 14.1,
+    "any_finger_fallback_pct": 0.0,
+    "bridged_pct_by_finger": {
+     "index": 8.6,
+     "middle": 1.8,
+     "ring": 1.3,
+     "pinky": 1.6,
+     "thumb": 5.6
+    },
+    "palm_untrusted_pct": 0.1,
+    "kept_frames_moved_mm_p50_p95": [
+     1.36,
+     2.86
+    ],
+    "shake_mm_before_after": [
+     2.53,
+     2.26
+    ],
+    "tip_jump_mm_max_before_after": [
+     24.6,
+     16.2
+    ],
+    "tip_jump_mm_p99_after": 8.6,
+    "wrist_past_right_angle_pct_before_after": [
+     0.0,
+     0.0
+    ],
+    "wrist_bend_max_after": 45.1,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     0.52,
+     2.0
+    ],
+    "fingerprint": "e24ef3e2f92a7ab7"
+   }
+  },
+  "2026-11-25_15-19-23": {
+   "right": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     24.6,
+     0.0
+    ],
+    "any_finger_bridged_pct": 69.6,
+    "any_finger_fallback_pct": 32.1,
+    "bridged_pct_by_finger": {
+     "index": 54.4,
+     "middle": 46.8,
+     "ring": 47.7,
+     "pinky": 53.7,
+     "thumb": 49.3
+    },
+    "palm_untrusted_pct": 10.1,
+    "kept_frames_moved_mm_p50_p95": [
+     2.38,
+     4.92
+    ],
+    "shake_mm_before_after": [
+     9.54,
+     3.1
+    ],
+    "tip_jump_mm_max_before_after": [
+     195.3,
+     40.1
+    ],
+    "tip_jump_mm_p99_after": 15.5,
+    "wrist_past_right_angle_pct_before_after": [
+     1.33,
+     0.0
+    ],
+    "wrist_bend_max_after": 78.7,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     2.37,
+     34.49
+    ],
+    "fingerprint": "abd72c73cdba8029",
+    "clip_window_tip_jump_max_mm": 15.5
+   },
+   "left": {
+    "untracked_frames": 0,
+    "palm_side_vote_agrees": true,
+    "back60_pct_before_after": [
+     25.4,
+     0.0
+    ],
+    "any_finger_bridged_pct": 67.6,
+    "any_finger_fallback_pct": 40.8,
+    "bridged_pct_by_finger": {
+     "index": 53.1,
+     "middle": 49.3,
+     "ring": 49.2,
+     "pinky": 53.3,
+     "thumb": 53.0
+    },
+    "palm_untrusted_pct": 12.4,
+    "kept_frames_moved_mm_p50_p95": [
+     1.98,
+     4.8
+    ],
+    "shake_mm_before_after": [
+     9.0,
+     2.89
+    ],
+    "tip_jump_mm_max_before_after": [
+     182.1,
+     28.5
+    ],
+    "tip_jump_mm_p99_after": 13.5,
+    "wrist_past_right_angle_pct_before_after": [
+     3.83,
+     0.19
+    ],
+    "wrist_bend_max_after": 93.2,
+    "bone_length_error_mm_max": 0.0,
+    "wrist_moved_mm_max": 0.0,
+    "hand_aim_change_deg_p50_p95": [
+     2.21,
+     65.82
+    ],
+    "fingerprint": "642dade569236acf",
+    "clip_window_tip_jump_max_mm": 11.9
+   }
+  }
+ },
+ "edge": {
+  "frozen_half_second": {
+   "frames_seen_as_untracked": 30,
+   "all_finite": true,
+   "wrist_stays_on_body_wrist_mm": 0.0,
+   "fingertips_vs_untouched_run_in_the_stretch_mm_p50_max": [
+    29.1,
+    56.6
+   ],
+   "raw_frozen_fingertips_were_off_by_mm_max": 312.5,
+   "outside_the_stretch_changed_mm_max": 0.815
+  },
+  "nan_half_second": {
+   "all_finite": true,
+   "untracked_pct": 0.8
+  },
+  "never_tracked": {
+   "skipped": "never tracked",
+   "returned_unchanged": true
+  },
+  "garbage_all_take": {
+   "skipped": "palm never trusted",
+   "returned_unchanged": true
+  },
+  "index_garbage_all_take": {
+   "index_bridged_pct": 100.0,
+   "index_tip_jump_mm_max": 9.4,
+   "back60_after_pct": 0.0,
+   "other_fingers_bridged_pct": 0.0
+  },
+  "garbage_first_and_last_2s": {
+   "tip_jump_mm_max_first_2s": 11.9,
+   "tip_jump_mm_max_last_2s": 6.4,
+   "all_finite": true
+  },
+  "short_40_frames": {
+   "all_finite": true,
+   "skipped": null,
+   "moved_mm_max": 2.66
+  },
+  "short_12_frames": {
+   "all_finite": true,
+   "skipped": null,
+   "moved_mm_max": 2.3
+  },
+  "short_3_frames": {
+   "skipped": "never tracked",
+   "returned_unchanged": true
+  },
+  "30fps_2026-11-18_15-46-32": {
+   "any_finger_bridged_pct_60_vs_30": [
+    21.5,
+    21.1
+   ],
+   "back60_after_pct_30": 0.0,
+   "fingertip_difference_mm_p50": 0.31
+  },
+  "30fps_2026-11-25_15-19-23": {
+   "any_finger_bridged_pct_60_vs_30": [
+    69.6,
+    69.0
+   ],
+   "back60_after_pct_30": 0.0,
+   "fingertip_difference_mm_p50": 1.09
+  },
+  "shift_then_steady_vs_steady_then_shift_mm_max": 0.0,
+  "right_hand_called_left": {
+   "palm_side_vote_agrees": false
+  }
+ }
+}
