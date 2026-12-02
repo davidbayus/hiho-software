@@ -42,3 +42,5 @@ frame numbers) on a hemisphere flip. Bake loop untouched; provably pose-neutral.
 
 The report line grows one clause — "quaternion spelling: N keys re-spelled on M bones" or
 "verified continuous" — so this class of silent failure stays visible either way.
+
+**2026-12-02, 1.5.15 and 1.5.16:** the keys are written one batch per curve (the result is the same key for key; a 60 s take bakes in about 2 seconds instead of three minutes), and the panel button reads the motion in chunks so that Esc cancels the reading with nothing changed. See `BAKE_SPEED_AND_ESCAPE_DESIGN_2026-12-02.md`.

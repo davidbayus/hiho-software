@@ -350,6 +350,12 @@ RTMPose in 354 s, body tracked 100%. Letters that session (derived): 0=F, 1=E, 2
    calibration by name with its Quality and Floor badges (remembered per computer, like "Save to"), and say plainly
    when the box is blank which calibration will be used. Related: audit 09-25 B13 (old status message carries into
    new files) and 06-09 M2 (blank Calib box).
+   **2026-11-19: hit again at the 241 ring test, and the RING half bites too:** File > New blanked the Cameras box,
+   Show Cameras then started with every camera included, a 7th camera got into the treadmill take and the take was
+   refused (salvaged by hand 11-19). David: "once we have a good calibration, even if I close down Blender and reopen
+   it, we should still have that previous calibration still loaded." Design DRAFT: `REMEMBER_SETUP_DESIGN_2026-11-19.md`
+   (four yes/no questions for David, then a Fable review, then a work order).
+   **2026-11-20 12:01: BUILT in 1.5.10, live check owed** (work order `REMEMBER_SETUP_WORK_ORDER_2026-11-19.md`, answer B; installed into 5.3 + 5.2; Fable verification owed).
 4. **Finger bones blow up to 36 cm on BOTH hands when ONE hand tracks badly.** Take `2026-10-02_15-27-28`, recorded
    after a camera was knocked and recalibrated (new solve 1.261 px workable, far cameras A/E/D placed much higher
    and further out than every earlier solve). David: "something really abnormal just happened to the hands... it's
@@ -410,3 +416,43 @@ times): measure lengths, spawn empties, virtual landmarks each reload. Cache per
 limit is not mirrored (ours copies the right hand's values); shoulder.R/L and heel.02.R/L are `connected=False` here,
 `True` upstream. The thirteen body-bone rotation limits upstream applies and we skipped in May are a separate decision,
 and after today's wrist numbers, not an obvious win.
+
+## 2026-11-27 — 1.5.12 build (iMac): the A-pose hand roll
+
+**A-pose rigs from 1.5.8 to 1.5.11 have the hand rolled 135 to 151 degrees from where the constraints hold it
+(upstream's A-pose table); fixed for new rigs in 1.5.12; old files keep their rigs; an item for the FreeMoCap note.**
+Found in the planner review of the rest stance (`REST_STANCE_DESIGN_2026-11-27.md` section 10, finding F1). A character
+bound to, or sent motion from, an A-pose rig made by 1.5.8 to 1.5.11 has that hand turn in it; T-pose rigs do not. The
+1.5.12 stance table (`REST_STANCE_TABLE_PLANNER_2026-11-27.json`) recomputes every roll, so standing in the rest pose
+turns no bone (measured 0.0 degrees).
+
+## 2026-11-27 — 1.5.13 build (iMac): Lock Feet's ankle kept the worst fit
+
+Lock Feet's ankle re-solve kept the worst-fit height on 2 to 21 in 100 re-solved frames (1.4.44 to 1.5.12); fixed in
+`1.5.13`. Still open, logged in `LOCK_FEET_REVIEW_2026-11-27.md`: the whole leg and body follow the ankle's change
+(fix 2), no sideways hold, the undo store shared with Steady Hands.
+
+## 2026-12-02 — 1.5.14 build (laptop): Steady Hands, and one shared Cleanup store
+
+The 10-02 item "a per-frame finger sanity clamp belongs in Cleanup next to Lock Feet" is built as **Steady Hands** in
+`1.5.14` (`core/steady_hands.py`, `operators/steady_hands.py`), and the 11-27 item "the undo store shared with Steady
+Hands" is built as `operators/cleanup.py`. Still open from the 11-27 review (`STEADY_HANDS_WORK_ORDER_2026-11-27.md`
+section 7): plane centring (fingers lean sideways, the fallback hand fans its fingers: both visible in the 1.5.14
+pictures at TANTRUM 1266 and 1276, left hand), a palm that snaps in one frame (on TANTRUM 8 and 19 frames are left
+over 30 degrees a frame after Steady Hands, from 149 and 146), the finger test take. Found on the way: the work
+order's "no point moved more than 3 mm" was a one-axis number (3.28 mm as a distance); the test says so now.
+`test_cleanup_store` takes about 237 s of the suite's 420 s per-test limit.
+
+## 2026-12-02 — 1.5.15 and 1.5.16 (laptop): the Bake freeze, and Escape
+
+The 11-25 find ("Bake froze Blender for minutes and Escape did nothing") is cured. It was never the reading: Bake
+wrote one key at a time, about 2.3 million `keyframe_insert` calls on a 60 s take, each re-solving its whole curve
+(184 s on TANTRUM). `1.5.15` writes each curve's keys in one batch (1.8 s, the same curves key for key: the new
+`test_bake_batch` keeps 1.5.14's own Bake inside the test as the ruler). `1.5.16` makes the panel button read the
+motion in chunks, so Esc cancels the reading with nothing changed. Still open: **Save Out as FBX holds Blender for
+133 s on a 60 s take** (GLB 6 s; it is Blender's exporter in one call, so the add-on cannot interrupt it; its
+settings have not been looked at); Process, Calibrate and the camera steps have a stop button but no Escape key;
+the window checks of Escape live in `MEDIA/BAKE_BATCH_2026-12-02/scripts/bake_modal_drive.py` (they need a window and
+`--enable-event-simulate`, so they are not in the headless suite); Bake on a character (after Send to Character) has
+no test of its own yet. Learned: Python's `keyframe_insert` ignores the "new keyframe" Preferences, and right after
+Spawn Rig the window's first redraw holds the first reading chunks back by a few tenths of a second.

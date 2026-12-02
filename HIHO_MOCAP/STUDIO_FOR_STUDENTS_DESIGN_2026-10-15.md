@@ -474,7 +474,7 @@ never enter a doc or the repo). Log each in take-log style: his words, what brok
 | **E. Bind with Auto engine and the first two fix-ups** | Engine Auto rule; "Loose pieces on their own" and "Fix the size first"; fallback message kept. | Headless: the eight-piece July smoke chibi binds with Voxel under Auto, a one-piece Suzanne body with Automatic; the hat piece has no knee weight; a 0.1 m copy binds under Automatic without the heat failure. Compare against July's `comparison.blend`. Live: his chibi. |
 | **F. The other four fix-ups** | Soften the joints, Hips hold the body, Heels stay put, Head as one. | Headless: pose the elbow 90 degrees, measure the crease (max angle between adjacent face normals across the joint) before and after Soften; thigh weight above the hip line is zero after Hips; sole-back points belong to the heel; nothing above the pinch has spine weight. Live: Test pose on the chibi, his eye. |
 | **G. Test pose** | The three-second wiggle, start and stop, throwaway action removed on stop. | Headless: action exists while playing, gone after, rest pose restored exactly (bone matrices equal). Live: he watches the chibi wiggle. |
-| **H. The shipped blockout rig** | `diagnostics/make_blockout_rig.py`, the `assets/HIHO_Rig_Apose_v1.blend` file, `build_zip.py` includes `assets/`, "Add the HIHO rig" button, Bind detects the tag, skips the fit, refuses uneven scale, applies uniform scale. | Headless: the asset has 63 bones, 0 constraints, 0 actions, 0 empties, feet at zero, upper arm 45 degrees below horizontal; a box-man built around the appended rig binds, Send to Character on the 09-19 take binds 63 bones with 0 skipped and the fingertips move; scaling the rig 2x then binding gives bone lengths 2x; uneven scale is refused with the sentence. Live: David models a quick body around it. |
+| **H. The shipped blockout rig** | `diagnostics/make_blockout_rig.py`, the `assets/HIHO_Rig_Apose_v1.blend` file, `build_zip.py` includes `assets/`, "Add the HIHO rig" button, Bind detects the tag, skips the fit, refuses uneven scale, applies uniform scale. | Headless: the asset has 63 bones, 0 constraints, 0 actions, 0 empties, feet at zero, upper arm 21 degrees below horizontal (the 1.5.12 stance); a box-man built around the appended rig binds, Send to Character on the 09-19 take binds 63 bones with 0 skipped and the fingertips move; scaling the rig 2x then binding gives bone lengths 2x; uneven scale is refused with the sentence. Live: David models a quick body around it. |
 | **I. Fingertips from the outline** (only if question 2 is yes) | The Fingers line, the finder, the finger chains, tip markers. | Headless: on a real hand mesh (Rigify reference) five tips found and named in order on both hands; on the chibi the count found is reported honestly; a mitten returns the count-0 message; Preview then builds 63 bones; Send to Character skips 0 fingers. Live: his eye on the chibi's hands in Test pose and on the take. |
 | **J. Guess** | `external/guess_markers.py`, the two renders, the operator, confidence floor, the refusal when no setup is installed. | Outside Blender: the script on a saved pair of renders returns 13 joints with confidences in the marker protocol. Headless: on the chibi, each guessed marker within 5 percent of the character's height from David's hand placement from July (his marker positions are in the smoke-test blend); a scene with no setup path gets the refusal sentence. Live: Guess on a student character, then Preview. |
 | **K. Props** | The per-piece Prop checkbox list, rigid bind to the nearest bone. | Headless: a cylinder "sword" near the right hand binds 100 percent to `hand.R`, one group, and follows it in Test pose. |
@@ -517,6 +517,76 @@ class-critical set; I, J, K are the ARP-parity set and can land after the first 
     on it", "Add the HIHO rig", "Test pose", the six fix-up names, "Prop". His call on every one, in his words.
 12. **When does Studio stop hiding behind the checkbox?** Proposal: after build H passes on a real student character,
     and before the first demo day.
+
+### 9b. David's answers (2026-11-27, iMac session; his words in quotes)
+
+Context: HIHO now runs two tracks, and this design is the student track's main winter push ("a very polished version of
+what we have, with the addition of quick rigging for student characters"). His overall direction for the flow and the
+words: "really what we want to do is just emulate Mixamo's setup."
+
+1. **Reuse GPL code:** his gut is yes: "if it's open source code, let's just go for it ... we don't have a lot of time
+   for research in that area. And if there's already good code foundation for it, let's use that." He asked to be told
+   why he could be wrong. Facts checked: Auto-Rig Pro's source is GPL-3 (its `LICENSE.txt`), legally combinable with
+   AGPL-3; its AI marker guess ships as proprietary binaries (not reusable); Easy Rigify is GPL-3.0-or-later. The case
+   against is goodwill and fit, not law (section 2 of the state-of-the-art doc). **Open: his final call after hearing it.**
+2. **Fingers on the auto-rig: yes.** HIHO should find fingertips, with a Mixamo-style choice of how many fingers.
+   Mixamo's exact options are being checked.
+3. **Easy Rigify: yes, buy a seat** (David buys it; Claude does not make purchases).
+4. **Automatic cleanup on import: yes,** "and tell students what it did."
+5. **Shipped rig proportions:** neither proposal. He wants "the best universal standard in terms of proportionality for
+   rigs." Research running 2026-11-27.
+6. **Dummy body:** the grown chibi is a contender; he has other contenders in older files and will find them. Hold.
+7. **Guess: "let's build it for spring,"** pending his question on what it is (answered: it is the 2D tracker run on two
+   renders of the character, not the uplift model; it needs the processing setup on the classroom machine).
+8. **Engine choice: show it.** "automatic weights are usually underperforming ... for more complex characters ... and
+   voxel is really good." He believed the voxel solver is not open source: the vendored one is MIT
+   (`external/voxel_skinning`, meshonline Surface-Heat-Diffuse-Skinning, 2018); the closed one is the newer commercial
+   add-on. Catch: the vendored binary is Mac-only (Intel + Apple Silicon); Windows falls back to Automatic Weights until
+   a Windows build is made from the MIT source.
+9. **Fix-ups ticked by default: agree,** but he wants to verify each visually in testing first.
+10. **Test pose:** he asked for more information before choosing (wiggle vs three seconds of a take).
+11. **Words: emulate Mixamo's setup.**
+12. **When Studio stops hiding: needs more talk.** His new point: when a character comes in, "it needs to sort of replace
+    where the rig is visually, because if they start overlapping, it'll look kind of confusing to a student."
+
+**Follow-up answers, later on 2026-11-27:**
+- **Question 1, settled: build it ourselves.** After hearing the case against copying: "can we build it ourselves? I
+  think that's something that's totally doable ... Let's just write the small part that we need. I just want to make
+  sure. We just need to verify that it works well. So we just need to do good testing on it." So: study Auto-Rig Pro
+  and Easy Rigify, copy no code, no note to Auto-Rig Pro's maker (his call), and test thoroughly.
+- **Question 2:** confirmed as bones per finger (Mixamo-style: full, fewer, none), not number of fingers.
+- **Question 7:** Guess for Spring, confirmed. Next design step in his words: "We need to figure out how that process
+  lives in the UI and how it looks in Blender." (UI directions to him come with screen grabs.)
+- **Question 8:** voxel stays the shown, preferred engine. Before Spring: "make sure that everything is doable on both
+  Mac and PC", starting with a Windows build of the MIT voxel solver.
+- **Question 10: the wiggle.**
+- **Question 5, research done** (`BODY_PROPORTIONS_STANDARDS_RESEARCH_2026-11-27.md`): no commercial rig publishes its
+  proportions. The defensible standard is public measurement data (Drillis and Contini ratios, checked against ANSUR II
+  or NASA, all free to use), presented to students as the 7.5-heads average figure. MakeHuman's CC0 base mesh (or
+  Anny, Apache-2.0) is a license-clean dummy body candidate. **APPROVED by David ("Yes, public data").** Before code: copy
+  the ratio table from a library copy of Winter's Figure 4.1, check it against ANSUR II, and let his eye make the final call.
+
+- **Rest stance, decided after seeing the rigs side by side in Blender** (`~/Desktop/HIHO_ALL/HIHO_RIG_REST_COMPARE_2026-11-27.blend`):
+  "AutoRig Pro is the stance that we want. Note that there's a slight bend and angle to the arms and legs ... we want the
+  bone count and orientation will remain the same, but the articulation of it we want to be this similar to AutoRig
+  Pro's." So HIHO keeps its own bones and bone axes, and takes Auto-Rig Pro's rest angles: arms lower than our
+  45-degree A-pose, a slight elbow and knee bend, palms flat to the floor, slightly curled fingers. His standing rule
+  behind it: never perfectly straight limbs at rest; slight bends rig better. Bone count (Auto-Rig Pro's differs) is
+  "a conversation for another day."
+  **Approved the same day as HIHO's next rest pose for students and his studio, one dev track; design written:**
+  `REST_STANCE_DESIGN_2026-11-27.md` (proposed 1.5.12).
+
+Also folded into the student track the same day: the rest pose's finger spread (measured, `SOFTWARE/MEDIA/REST_HAND_2026-11-27/`)
+and the head bone (his 1.4.6 skull-spanning design from July, reverted for schedule). He wants "the most standardized,
+tested, and used rest pose setup". Research done the same day (`REST_POSE_STANDARDS_RESEARCH_2026-11-27.md`):
+- Palms to the floor is the one point of agreement, so palms do NOT turn toward the camera.
+- Thumb forward about 45 degrees.
+- Fingers spread and slightly curved, which is what auto-riggers need to tell the fingers apart.
+- The arms have no single standard; the A-pose default stays.
+
+Mixamo's finger option (question 2) is how many bones per finger, or none, not how many fingers; it finds the fingers
+from the mesh. **Standard hand APPROVED by David 2026-11-27** ("Yes, standard hand"): palms to the floor, thumb forward
+about 45 degrees, fingers spread (Fix A + B), a slight curl at the finger joints. He asked to see pictures of it.
 
 ---
 

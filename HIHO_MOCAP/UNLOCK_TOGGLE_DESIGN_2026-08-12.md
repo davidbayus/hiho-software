@@ -72,3 +72,5 @@ Then live: David toggles during playback, judges plants + sideways skate.
 `operators/lock_feet.py` (stash + Unlock operator + one report sentence),
 `panel/studio_panel.py` (conditional button), `__init__.py` + manifest
 (register + version 1.4.45).
+
+**2026-12-02, 1.5.14:** the stash became the Cleanup slot's shared store, `operators/cleanup.py`; Lock Feet's own behaviour unchanged.

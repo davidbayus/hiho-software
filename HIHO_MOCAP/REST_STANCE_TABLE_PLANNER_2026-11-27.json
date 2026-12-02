@@ -1,0 +1,478 @@
+{
+ "what": "HIHO stance rest table, PLANNER-CORRECTED (proposed 2026-11-27, variant B of REST_STANCE_WORK_ORDER_2026-11-27.md). Same directions as REST_STANCE_TABLE_2026-11-27.json except where listed under 'differences'. Bones not listed keep the upstream entry of core/build_rig.py.",
+ "approved": "David, 2026-11-27 11:48 PST: \"Yes, table B\" (it was written as a proposal earlier the same day).",
+ "format": "bone: [[euler_x_deg, euler_y_deg, euler_z_deg] in XYZ order, roll_deg]; same meaning as the rest tables in core/build_rig.py. The left side is the exact mirror of the right (Euler y, Euler z and the roll change sign).",
+ "differences_from_the_approved_table": {
+  "rolls": "Every roll is recomputed. Keeping upstream's A-pose roll NUMBERS does not keep a bone's axes in Blender (roll is measured from a reference that moves with the bone's direction). Each roll here = the upstream T-pose axes carried onto the new direction by the smallest turn; the hand's roll = the roll its own tracking constraints hold it at (local Z toward the thumb base). Measured: axes within 0.4 degrees of the carried axes on all bones; 'stand in the rest pose' test turns every bone 0.0 degrees (approved table: hand 90 degrees; installed 1.5.11 A-pose: hand 151 degrees; T-pose: 0).",
+  "shoulder.R / shoulder.L": "left out, so they keep upstream's straight-sideways entry. Auto-Rig Pro's point 1.6 degrees forward; HIHO's two shoulder bones always form one straight line through the neck (the neck point is the midpoint of the shoulders), so that angle cannot occur in a take and the chest's tracking constraint would read it as a 1.6 degree chest twist.",
+  "heel.02.R / heel.02.L": "40 degrees back from straight down (Euler x -140) instead of 19.9. Auto-Rig Pro has no heel bone; 40 is where the heel landmark sits when the foot is planted in five real takes (34 to 52, typical 38), so toe and heel both reach the floor."
+ },
+ "bones": 54,
+ "directions_changed_vs_approved_table": [
+  "heel.02.L",
+  "heel.02.R"
+ ],
+ "measured_2026-11-27": {
+  "arm_below_horizontal_deg": 21.14,
+  "elbow_bend_deg": 11.83,
+  "knee_bend_deg": 7.05,
+  "palm_faces_down": 0.985,
+  "take_2026-11-25_15-19-23": {
+   "pelvis_z_m": 0.80545,
+   "toe_mm_R_L": [
+    -0.9,
+    4.0
+   ],
+   "heel_mm_R_L": [
+    -2.2,
+    2.2
+   ]
+  },
+  "take_2026-09-19_16-06-36": {
+   "pelvis_z_m": 0.81695,
+   "toe_mm_R_L": [
+    4.7,
+    15.6
+   ],
+   "heel_mm_R_L": [
+    -5.5,
+    5.5
+   ]
+  },
+  "blender": "5.2.0 LTS and 5.3.0, identical"
+ },
+ "table": {
+  "upper_arm.R": [
+   [
+    -8.981,
+    -111.419,
+    3.357
+   ],
+   -110.16
+  ],
+  "upper_arm.L": [
+   [
+    -8.981,
+    111.419,
+    -3.357
+   ],
+   110.16
+  ],
+  "forearm.R": [
+   [
+    7.827,
+    -111.032,
+    -1.987
+   ],
+   -112.235
+  ],
+  "forearm.L": [
+   [
+    7.827,
+    111.032,
+    1.987
+   ],
+   112.235
+  ],
+  "hand.R": [
+   [
+    19.944,
+    -89.621,
+    -20.258
+   ],
+   -90.034
+  ],
+  "hand.L": [
+   [
+    19.944,
+    89.621,
+    20.258
+   ],
+   90.034
+  ],
+  "thumb.carpal.R": [
+   [
+    87.505,
+    -91.198,
+    -39.62
+   ],
+   -0.134
+  ],
+  "thumb.carpal.L": [
+   [
+    87.505,
+    91.198,
+    39.62
+   ],
+   0.134
+  ],
+  "thumb.01.R": [
+   [
+    -24.597,
+    -110.873,
+    54.58
+   ],
+   -34.021
+  ],
+  "thumb.01.L": [
+   [
+    -24.597,
+    110.873,
+    -54.58
+   ],
+   34.021
+  ],
+  "thumb.02.R": [
+   [
+    -61.675,
+    -114.773,
+    65.773
+   ],
+   -16.389
+  ],
+  "thumb.02.L": [
+   [
+    -61.675,
+    114.773,
+    -65.773
+   ],
+   16.389
+  ],
+  "thumb.03.R": [
+   [
+    97.193,
+    -69.456,
+    -96.93
+   ],
+   -3.558
+  ],
+  "thumb.03.L": [
+   [
+    97.193,
+    69.456,
+    96.93
+   ],
+   3.558
+  ],
+  "palm.01.R": [
+   [
+    22.278,
+    -87.15,
+    -8.04
+   ],
+   3.454
+  ],
+  "palm.01.L": [
+   [
+    22.278,
+    87.15,
+    8.04
+   ],
+   -3.454
+  ],
+  "f_index.01.R": [
+   [
+    16.805,
+    -94.483,
+    -13.935
+   ],
+   -4.406
+  ],
+  "f_index.01.L": [
+   [
+    16.805,
+    94.483,
+    13.935
+   ],
+   4.406
+  ],
+  "f_index.02.R": [
+   [
+    13.368,
+    -100.366,
+    -8.588
+   ],
+   -10.555
+  ],
+  "f_index.02.L": [
+   [
+    13.368,
+    100.366,
+    8.588
+   ],
+   10.555
+  ],
+  "f_index.03.R": [
+   [
+    0.274,
+    -106.177,
+    -0.134
+   ],
+   -16.197
+  ],
+  "f_index.03.L": [
+   [
+    0.274,
+    106.177,
+    0.134
+   ],
+   16.197
+  ],
+  "palm.02.R": [
+   [
+    16.142,
+    -83.882,
+    -15.331
+   ],
+   6.205
+  ],
+  "palm.02.L": [
+   [
+    16.142,
+    83.882,
+    15.331
+   ],
+   -6.205
+  ],
+  "f_middle.01.R": [
+   [
+    8.858,
+    -97.978,
+    -6.312
+   ],
+   -8.07
+  ],
+  "f_middle.01.L": [
+   [
+    8.858,
+    97.978,
+    6.312
+   ],
+   8.07
+  ],
+  "f_middle.02.R": [
+   [
+    -2.519,
+    -100.138,
+    1.631
+   ],
+   -10.049
+  ],
+  "f_middle.02.L": [
+   [
+    -2.519,
+    100.138,
+    -1.631
+   ],
+   10.049
+  ],
+  "f_middle.03.R": [
+   [
+    -0.643,
+    -107.102,
+    0.3
+   ],
+   -17.048
+  ],
+  "f_middle.03.L": [
+   [
+    -0.643,
+    107.102,
+    -0.3
+   ],
+   17.048
+  ],
+  "palm.03.R": [
+   [
+    34.322,
+    -88.246,
+    -44.085
+   ],
+   1.252
+  ],
+  "palm.03.L": [
+   [
+    34.322,
+    88.246,
+    44.085
+   ],
+   -1.252
+  ],
+  "f_ring.01.R": [
+   [
+    -24.556,
+    -95.382,
+    19.661
+   ],
+   -4.699
+  ],
+  "f_ring.01.L": [
+   [
+    -24.556,
+    95.382,
+    -19.661
+   ],
+   4.699
+  ],
+  "f_ring.02.R": [
+   [
+    -3.575,
+    -101.908,
+    2.137
+   ],
+   -11.734
+  ],
+  "f_ring.02.L": [
+   [
+    -3.575,
+    101.908,
+    -2.137
+   ],
+   11.734
+  ],
+  "f_ring.03.R": [
+   [
+    7.878,
+    -108.592,
+    -3.42
+   ],
+   -19.227
+  ],
+  "f_ring.03.L": [
+   [
+    7.878,
+    108.592,
+    3.42
+   ],
+   19.227
+  ],
+  "palm.04.R": [
+   [
+    -14.304,
+    -93.638,
+    -6.716
+   ],
+   -2.484
+  ],
+  "palm.04.L": [
+   [
+    -14.304,
+    93.638,
+    6.716
+   ],
+   2.484
+  ],
+  "f_pinky.01.R": [
+   [
+    -9.353,
+    -101.507,
+    5.701
+   ],
+   -11.002
+  ],
+  "f_pinky.01.L": [
+   [
+    -9.353,
+    101.507,
+    -5.701
+   ],
+   11.002
+  ],
+  "f_pinky.02.R": [
+   [
+    -3.883,
+    -106.794,
+    1.843
+   ],
+   -16.454
+  ],
+  "f_pinky.02.L": [
+   [
+    -3.883,
+    106.794,
+    -1.843
+   ],
+   16.454
+  ],
+  "f_pinky.03.R": [
+   [
+    -2.34,
+    -115.02,
+    0.708
+   ],
+   -24.633
+  ],
+  "f_pinky.03.L": [
+   [
+    -2.34,
+    115.02,
+    -0.708
+   ],
+   24.633
+  ],
+  "thigh.R": [
+   [
+    3.478,
+    -169.985,
+    -0.393
+   ],
+   10.426
+  ],
+  "thigh.L": [
+   [
+    3.478,
+    169.985,
+    0.393
+   ],
+   -10.426
+  ],
+  "shin.R": [
+   [
+    -3.559,
+    -171.353,
+    0.345
+   ],
+   8.326
+  ],
+  "shin.L": [
+   [
+    -3.559,
+    171.353,
+    -0.345
+   ],
+   -8.326
+  ],
+  "foot.R": [
+   [
+    106.213,
+    0.0,
+    0.0
+   ],
+   0.0
+  ],
+  "foot.L": [
+   [
+    106.213,
+    0.0,
+    0.0
+   ],
+   0.0
+  ],
+  "heel.02.R": [
+   [
+    -140.0,
+    0.0,
+    0.0
+   ],
+   0.0
+  ],
+  "heel.02.L": [
+   [
+    -140.0,
+    0.0,
+    0.0
+   ],
+   0.0
+  ]
+ }
+}

@@ -102,6 +102,16 @@ g. **Exact ankle solve instead of gradient descent** — found during the oracle
    and the 25 s solve loop drops to ~1 s. Worth reporting upstream alongside
    the other findings (UPSTREAM_NOTES pattern); their operator has the same
    under-step.
+   **Addendum 2026-11-27 (ANKLE_BEST_FIT_DESIGN_2026-11-27.md):** "the physical
+   root nearest the current ankle height" could be the WORST fit. With heel and
+   toe level on the floor the cubic has a root at floor height that is a local
+   maximum of the objective, and it was kept whenever the recorded ankle was
+   nearer to the floor than to the true answer (2 to 21 in 100 re-solved frames
+   on the four November takes; ankle 5 to 8 cm off, leg and body dropped with
+   it for a frame). The solve now keeps the HIGHEST real root, which for this
+   cubic is always a minimum, and no longer looks at the current height. Still
+   exact, still deterministic; the upstream note above is unchanged (their GD
+   never had this problem, it had the under-step).
 
 ## Guards (silent-failure doctrine)
 

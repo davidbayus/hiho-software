@@ -277,6 +277,8 @@ Bottom of the panel after Build B:
  [ ] Studio tools
 ```
 
+**2026-12-02, 1.5.14:** the Cleanup block is always shown (Lock Feet and Steady Hands), the "Lock Feet (cleanup)" checkbox is gone. David, 2026-11-27: "Both always shown".
+
 ## 10. NEXT WAVE, from the first live session (BASEMENT, 2026-09-19 afternoon). DESIGN ONLY, not built.
 
 Field notes, David's words: "Countdown just says 10 and then that's it... When solving the progress bar doesn't update
