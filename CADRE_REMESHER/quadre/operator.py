@@ -110,7 +110,7 @@ class _Job:
     def __init__(self, qw, target_faces, quad_count, obj_name,
                  original_location, original_rotation, sym_x, sym_y, n_parts,
                  ref_co, ref_no, engine_matrix, host_dir, engine_rebuild=True,
-                 input_closed=False, plane_eps=relax.PLANE_EPS):
+                 input_closed=False, plane_eps=relax.PLANE_EPS, fit=False):
         self.qw = qw
         # False for a thin shell: the copy handed over is already at the
         # engine's working size, and its own rebuild would blow that up
@@ -118,6 +118,8 @@ class _Job:
         # A closed input has no real borders: any small boundary loop in
         # the result is the engine's, and gets closed
         self.input_closed = input_closed
+        # The Fit for Subdivision box, as it stood when the button was pressed
+        self.fit = fit
         # The engine runs as child processes until one fails to start;
         # from then on this job runs it inside Blender
         self.use_child = True
@@ -589,6 +591,7 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                 engine_rebuild=not thin,
                 input_closed=input_closed,
                 plane_eps=plane_eps,
+                fit=props.fit_subdivision,
             )
 
         except EngineLoadError as e:
@@ -781,14 +784,17 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
 
         # Without the crease and border lines the pass still runs, the way
         # it did before it knew about them
+        fit = job.fit
         try:
             lines = relax.load_lines(job.qw, job.sym_x, job.sym_y, job.plane_eps)
         except Exception as e:
             print(f"QUADRE: finishing pass ran without the crease lines ({e})")
             lines = None
+            # Without the lines a hard edge cannot be told from open ground
+            fit = False
         relax.finish_quads(
             mesh, snap, relax.load_flow(job.qw.remeshed_path, job.flow_path),
-            job.sym_x, job.sym_y, lines, job.plane_eps,
+            job.sym_x, job.sym_y, lines, job.plane_eps, fit=fit,
         )
 
     def _close_small_holes(self, mesh, sym_x, sym_y, plane_eps=relax.PLANE_EPS):

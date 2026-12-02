@@ -42,3 +42,15 @@ class QuadreProperties(PropertyGroup):
         max=50_000,      # engine tops out near 38K faces (see v0.3.8 notes)
         default=5000,
     )
+
+    # Off = the result is exactly what 0.4.12 gives. See
+    # QUADRE_FIT_FOR_SUBDIVISION_DESIGN_2026-11-30.md
+    fit_subdivision: BoolProperty(
+        name="Fit for Subdivision",
+        description=(
+            "For sculpts: places the clean shape so it sits on your sculpt "
+            "once you add a Subdivision Surface or Multires. Leave it off "
+            "to use the low-poly shape as it is"
+        ),
+        default=False,
+    )

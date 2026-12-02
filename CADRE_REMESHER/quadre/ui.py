@@ -60,3 +60,8 @@ class QUADRE_PT_main(Panel):
         row = layout.row(align=True, heading="Symmetry")
         row.prop(props, "symmetry_x", toggle=True, icon="MOD_MIRROR")
         row.prop(props, "symmetry_y", toggle=True, icon="MOD_MIRROR")
+
+        layout.separator()
+
+        # Sits the result on the sculpt as it will be AFTER subdividing
+        layout.prop(props, "fit_subdivision")
