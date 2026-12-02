@@ -1,0 +1,225 @@
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/operator.py b/quadre/operator.py
+--- a/quadre/operator.py	2026-11-09 20:00:22
++++ b/quadre/operator.py	2026-11-09 20:04:33
+@@ -74,6 +74,18 @@
+ # small boundary loop may be real (an eye socket cut through)
+ MAX_HOLE_EDGES = 16
+ 
++# The symmetry step asks two small questions in plain distances: is this
++# vertex on the mirror plane (relax.PLANE_EPS), and are these two the same
++# vertex (the mirror's merge distance, ten times that). The numbers were
++# set on shapes about 2 units across. On a small shape they were a large
++# part of a quad: a 1 cm figurine came back with its centre seam welded
++# into 50 non-manifold edges (2026-11-09). For a shape smaller than this
++# many units (its longest side) they shrink in proportion; larger shapes
++# keep the values they always had. The floor is the precision of the
++# engine's files (six decimals)
++SYMMETRY_FULL_SIZE = 2.0
++PLANE_EPS_FLOOR = 2e-6
++
+ # The finishing pass keeps separate pieces from snapping onto each other.
+ # Labelling the pieces of the original is plain Python, so it only runs
+ # when the original is small enough for that to be quick
+@@ -98,7 +110,7 @@
+     def __init__(self, qw, target_faces, quad_count, obj_name,
+                  original_location, original_rotation, sym_x, sym_y, n_parts,
+                  ref_co, ref_no, engine_matrix, host_dir, engine_rebuild=True,
+-                 input_closed=False):
++                 input_closed=False, plane_eps=relax.PLANE_EPS):
+         self.qw = qw
+         # False for a thin shell: the copy handed over is already at the
+         # engine's working size, and its own rebuild would blow that up
+@@ -126,6 +138,8 @@
+         self.original_rotation = original_rotation
+         self.sym_x = sym_x
+         self.sym_y = sym_y
++        # How close to a mirror plane counts as on it, sized to the shape
++        self.plane_eps = plane_eps
+         self.n_parts = n_parts
+ 
+         # One layout per flow map; the best one's quads end up here
+@@ -492,8 +506,16 @@
+             # symmetrical quad flow, then mirror the result back
+             sym_x = props.symmetry_x
+             sym_y = props.symmetry_y
++            plane_eps = relax.PLANE_EPS
+             if sym_x or sym_y:
+-                bisect.bisect_on_axes(bm, sym_x, sym_y, False)
++                # Sized to the shape (see SYMMETRY_FULL_SIZE)
++                lo = [min(v.co[k] for v in bm.verts) for k in range(3)]
++                hi = [max(v.co[k] for v in bm.verts) for k in range(3)]
++                size = max(hi[k] - lo[k] for k in range(3))
++                plane_eps = max(
++                    relax.PLANE_EPS * min(1.0, size / SYMMETRY_FULL_SIZE), PLANE_EPS_FLOOR
++                )
++                bisect.bisect_on_axes(bm, sym_x, sym_y, False, dist=plane_eps)
+                 # A shape sitting entirely to one side of its center loses
+                 # everything here — exporting an empty mesh sends the native
+                 # engine down its hard-crash road
+@@ -566,6 +588,7 @@
+                 host_dir=os.path.dirname(bpy.app.binary_path),
+                 engine_rebuild=not thin,
+                 input_closed=input_closed,
++                plane_eps=plane_eps,
+             )
+ 
+         except EngineLoadError as e:
+@@ -624,7 +647,7 @@
+             holes_closed, holes_left = 0, 0
+             if job.input_closed:
+                 holes_closed, holes_left = self._close_small_holes(
+-                    final_mesh, job.sym_x, job.sym_y
++                    final_mesh, job.sym_x, job.sym_y, job.plane_eps
+                 )
+ 
+             # Finishing pass: square the quads up and sit them on the
+@@ -649,7 +672,7 @@
+             # If symmetry was used, mirror the mesh geometry back to a
+             # complete solid object — no modifiers left behind
+             if job.sym_x or job.sym_y:
+-                self._mirror_geometry(final_obj, job.sym_x, job.sym_y)
++                self._mirror_geometry(final_obj, job.sym_x, job.sym_y, 10.0 * job.plane_eps)
+ 
+             # Hide the original (it may have been deleted mid-run — that's fine)
+             if obj is not None:
+@@ -759,16 +782,16 @@
+         # Without the crease and border lines the pass still runs, the way
+         # it did before it knew about them
+         try:
+-            lines = relax.load_lines(job.qw, job.sym_x, job.sym_y)
++            lines = relax.load_lines(job.qw, job.sym_x, job.sym_y, job.plane_eps)
+         except Exception as e:
+             print(f"QUADRE: finishing pass ran without the crease lines ({e})")
+             lines = None
+         relax.finish_quads(
+             mesh, snap, relax.load_flow(job.qw.remeshed_path, job.flow_path),
+-            job.sym_x, job.sym_y, lines,
++            job.sym_x, job.sym_y, lines, job.plane_eps,
+         )
+ 
+-    def _close_small_holes(self, mesh, sym_x, sym_y):
++    def _close_small_holes(self, mesh, sym_x, sym_y, plane_eps=relax.PLANE_EPS):
+         """Close boundary loops of up to MAX_HOLE_EDGES edges with quads (a
+         stray triangle at most). Loops touching a mirror plane are the
+         symmetry cut, not holes, and are left alone. Returns (closed, left)."""
+@@ -776,8 +799,8 @@
+         bm.from_mesh(mesh)
+ 
+         def on_plane(v):
+-            return (sym_x and abs(v.co.x) < relax.PLANE_EPS) or (
+-                sym_y and abs(v.co.y) < relax.PLANE_EPS
++            return (sym_x and abs(v.co.x) < plane_eps) or (
++                sym_y and abs(v.co.y) < plane_eps
+             )
+ 
+         border = [e for e in bm.edges if e.is_boundary]
+@@ -845,13 +868,13 @@
+                     parent[other] = root
+         return [find(face[0]) for face in faces]
+ 
+-    def _mirror_geometry(self, obj, x: bool, y: bool):
++    def _mirror_geometry(self, obj, x: bool, y: bool, merge: float = 0.001):
+         """Mirror mesh geometry and merge — produces a solid complete mesh, no modifiers."""
+         mirror = obj.modifiers.new("_quadre_mirror", 'MIRROR')
+         mirror.use_axis[0] = x
+         mirror.use_axis[1] = y
+         mirror.use_clip = True
+-        mirror.merge_threshold = 0.001
++        mirror.merge_threshold = merge
+         bpy.context.view_layer.objects.active = obj
+         bpy.ops.object.modifier_apply(modifier=mirror.name)
+ 
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/relax.py b/quadre/relax.py
+--- a/quadre/relax.py	2026-10-03 19:01:33
++++ b/quadre/relax.py	2026-11-09 20:04:33
+@@ -52,6 +52,9 @@
+ # that far away is some other part of the shape
+ SNAP_REACH = 0.5
+ 
++# A border vertex this close to a mirror plane is on it. This is the value for
++# shapes 2 units across and larger; the operator passes a smaller one for
++# smaller shapes (operator.SYMMETRY_FULL_SIZE)
+ PLANE_EPS = 1e-4
+ 
+ # A vertex this close to one of the engine's crease or border lines (in
+@@ -83,7 +86,7 @@
+     return bvh, D
+ 
+ 
+-def load_lines(qw, sym_x, sym_y):
++def load_lines(qw, sym_x, sym_y, plane_eps=PLANE_EPS):
+     """The crease and border lines the engine built its quads along, or None.
+ 
+     Returns (segments [M, 2, 3], length of the line each segment belongs to,
+@@ -109,7 +112,7 @@
+     edges.update(e for e, count in use.items() if count == 1)
+ 
+     def in_mirror(i):
+-        return (sym_x and abs(V[i, 0]) < PLANE_EPS) or (sym_y and abs(V[i, 1]) < PLANE_EPS)
++        return (sym_x and abs(V[i, 0]) < plane_eps) or (sym_y and abs(V[i, 1]) < plane_eps)
+ 
+     edges = [e for e in edges if not (in_mirror(e[0]) and in_mirror(e[1]))]
+     if not edges:
+@@ -237,7 +240,7 @@
+     return out / np.maximum(np.linalg.norm(out, axis=1), 1e-20)[:, None]
+ 
+ 
+-def finish_quads(mesh, snap, flow_map, sym_x, sym_y, lines=None):
++def finish_quads(mesh, snap, flow_map, sym_x, sym_y, lines=None, plane_eps=PLANE_EPS):
+     """Square up, align, even out, and snap the quads of `mesh` in place.
+ 
+     snap(X, indices, normals, max_dist) moves X[i] onto the original shape
+@@ -268,9 +271,9 @@
+     fixed = np.zeros(n_verts, dtype=bool)
+     if len(border):
+         if sym_x:
+-            on_x[border] = np.abs(X[border, 0]) < PLANE_EPS
++            on_x[border] = np.abs(X[border, 0]) < plane_eps
+         if sym_y:
+-            on_y[border] = np.abs(X[border, 1]) < PLANE_EPS
++            on_y[border] = np.abs(X[border, 1]) < plane_eps
+         fixed[border] = ~(on_x[border] | on_y[border])
+     quads_per_vert = np.zeros(n_verts)
+     np.add.at(quads_per_vert, Q.ravel(), 1.0)
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/util/bisect.py b/quadre/util/bisect.py
+--- a/quadre/util/bisect.py	2026-04-01 08:25:35
++++ b/quadre/util/bisect.py	2026-11-09 20:04:33
+@@ -3,14 +3,17 @@
+ import bmesh
+ 
+ 
+-def bisect_on_axes(bm: bmesh.types.BMesh, xaxis: bool, yaxis: bool, zaxis: bool):
+-    """Bisect mesh on specified axes, removing negative-side geometry for mirroring."""
++def bisect_on_axes(bm: bmesh.types.BMesh, xaxis: bool, yaxis: bool, zaxis: bool, dist: float = 0.0001):
++    """Bisect mesh on specified axes, removing negative-side geometry for mirroring.
+ 
++    dist: a vertex this close to a plane counts as on it (operator.py scales
++    it down for small shapes)."""
++
+     if xaxis:
+         bmesh.ops.bisect_plane(
+             bm,
+             geom=[v for v in bm.verts] + [e for e in bm.edges] + [f for f in bm.faces],
+-            dist=0.0001,
++            dist=dist,
+             plane_co=(0, 0, 0),
+             plane_no=(1, 0, 0),
+             use_snap_center=False,
+@@ -22,7 +25,7 @@
+         bmesh.ops.bisect_plane(
+             bm,
+             geom=[v for v in bm.verts] + [e for e in bm.edges] + [f for f in bm.faces],
+-            dist=0.0001,
++            dist=dist,
+             plane_co=(0, 0, 0),
+             plane_no=(0, 1, 0),
+             use_snap_center=False,
+@@ -34,7 +37,7 @@
+         bmesh.ops.bisect_plane(
+             bm,
+             geom=[v for v in bm.verts] + [e for e in bm.edges] + [f for f in bm.faces],
+-            dist=0.0001,
++            dist=dist,
+             plane_co=(0, 0, 0),
+             plane_no=(0, 0, 1),
+             use_snap_center=False,

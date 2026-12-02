@@ -1,0 +1,81 @@
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/lib/__init__.py b/quadre/lib/__init__.py
+--- a/quadre/lib/__init__.py	2026-08-20 10:25:13
++++ b/quadre/lib/__init__.py	2026-11-09 20:00:22
+@@ -30,6 +30,28 @@
+     pass
+ 
+ 
++def native_dir(folder: str) -> str:
++    """A spelling of an existing folder that the engine's C code can open.
++
++    The engine reads file paths as plain bytes. On Windows that fails for a
++    folder with accented or non-Latin letters in it (a user name), so there
++    the folder is swapped for Windows' own short plain spelling of it where
++    one exists. Everywhere else, and whenever that is not possible, the
++    folder comes back unchanged.
++    """
++    if platform.system() != "Windows" or folder.isascii():
++        return folder
++    try:
++        import ctypes
++        buffer = ctypes.create_unicode_buffer(32768)
++        length = ctypes.windll.kernel32.GetShortPathNameW(folder, buffer, len(buffer))
++        if 0 < length < len(buffer) and buffer.value.isascii():
++            return buffer.value
++    except Exception:
++        pass
++    return folder
++
++
+ class EngineLoadError(QuadreException):
+     """The native engine libraries could not be loaded at all.
+ 
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/operator.py b/quadre/operator.py
+--- a/quadre/operator.py	2026-11-09 19:57:19
++++ b/quadre/operator.py	2026-11-09 20:00:22
+@@ -30,7 +30,7 @@
+ import numpy as np
+ 
+ from . import child, flow, relax, score, stages
+-from .lib import Quadwild, EngineLoadError
++from .lib import Quadwild, EngineLoadError, native_dir
+ from .stages import SHARP_ANGLE
+ from .util import bisect, exporter, importer
+ 
+@@ -417,9 +417,12 @@
+             self.report({'ERROR'}, "This shape has no faces — nothing to clean up")
+             return None
+ 
+-        # Build temp file path
+-        mesh_filename = "".join(c if c not in "\\/:*?<>|" else "_" for c in obj.name).strip()
+-        mesh_filepath = os.path.join(bpy.app.tempdir, f"{mesh_filename}.obj")
++        # The engine's working files get a fixed plain name. The engine's C
++        # code reads paths as plain bytes: named after the object, a shape
++        # called anything with accents, non-Latin letters or a double quote
++        # gave Windows a file the engine could not open. native_dir() does
++        # the same for the folder's own spelling (a Windows user name)
++        mesh_filepath = os.path.join(native_dir(bpy.app.tempdir), "quadre_shape.obj")
+ 
+         bm = None
+         evaluated_obj = None
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/stages.py b/quadre/stages.py
+--- a/quadre/stages.py	2026-11-06 11:34:27
++++ b/quadre/stages.py	2026-11-09 20:00:22
+@@ -13,7 +13,7 @@
+ import os
+ import shutil
+ 
+-from .lib import Quadwild, flow_config_files, satsuma_config_files
++from .lib import Quadwild, flow_config_files, native_dir, satsuma_config_files
+ from .lib.data import create_default_QRParameters
+ 
+ 
+@@ -102,7 +102,7 @@
+         return None
+ 
+     qr_params = create_default_QRParameters()
+-    lib_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib")
++    lib_dir = native_dir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+     qr_params.flow_config_filename = os.path.join(
+         lib_dir, flow_config_files["SIMPLE"]
+     ).encode()

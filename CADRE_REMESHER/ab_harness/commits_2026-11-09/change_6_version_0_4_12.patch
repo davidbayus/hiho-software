@@ -1,0 +1,24 @@
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/__init__.py b/quadre/__init__.py
+--- a/quadre/__init__.py	2026-11-06 11:34:27
++++ b/quadre/__init__.py	2026-11-09 20:06:22
+@@ -11,7 +11,7 @@
+     "name": "QUADRE",
+     "description": "One-button quad remesher for character work — clean up messy shapes into animation-ready quads",
+     "author": "Prof. David Bayus, CADRE Lab (SJSU)",
+-    "version": (0, 4, 11),
++    "version": (0, 4, 12),
+     "blender": (4, 2, 0),
+     "location": "View3D > Sidebar > QUADRE",
+     "category": "Mesh",
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/blender_manifest.toml b/quadre/blender_manifest.toml
+--- a/quadre/blender_manifest.toml	2026-11-06 11:34:27
++++ b/quadre/blender_manifest.toml	2026-11-09 20:06:22
+@@ -1,7 +1,7 @@
+ schema_version = "1.0.0"
+ 
+ id = "quadre"
+-version = "0.4.11"
++version = "0.4.12"
+ name = "QUADRE"
+ tagline = "One-button quad remesher for character work"
+ maintainer = "Prof. David Bayus, CADRE Lab (SJSU)"

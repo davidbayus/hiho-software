@@ -1,0 +1,37 @@
+diff -ruN -x *.dylib -x *.dll -x __pycache__ a/quadre/operator.py b/quadre/operator.py
+--- a/quadre/operator.py	2026-11-09 19:53:59
++++ b/quadre/operator.py	2026-11-09 19:54:41
+@@ -413,8 +413,6 @@
+             self.report({'ERROR'}, "This shape has no faces — nothing to clean up")
+             return None
+ 
+-        original_location = obj.location.copy()
+-
+         # Build temp file path
+         mesh_filename = "".join(c if c not in "\\/:*?<>|" else "_" for c in obj.name).strip()
+         mesh_filepath = os.path.join(bpy.app.tempdir, f"{mesh_filename}.obj")
+@@ -466,15 +464,15 @@
+             # Read before the symmetry cut opens the shape along the plane
+             input_closed = not any(e.is_boundary for e in bm.edges)
+ 
+-            # Apply rotation and scale (but not location — we restore that later)
+-            if evaluated_obj.rotation_mode == 'QUATERNION':
+-                matrix = mathutils.Matrix.LocRotScale(
+-                    None, evaluated_obj.rotation_quaternion, evaluated_obj.scale
+-                )
+-            else:
+-                matrix = mathutils.Matrix.LocRotScale(
+-                    None, evaluated_obj.rotation_euler, evaluated_obj.scale
+-                )
++            # Where the shape really sits is its world matrix: everything
++            # Blender applies to it (a parent, delta transforms, any rotation
++            # mode). Reading the object's own rotation and scale instead sent
++            # a parented shape's result to the wrong place, size and turn.
++            # Rotation and scale go into the engine's space; the position is
++            # left out and put back on the result at the end
++            world = evaluated_obj.matrix_world.copy()
++            original_location = world.translation.copy()
++            matrix = world.to_3x3().to_4x4()
+             bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts)
+ 
+             # Symmetry — bisect on chosen axes so QuadWild produces
