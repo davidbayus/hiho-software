@@ -56,13 +56,15 @@ def count_obj_faces(obj_path):
     return count
 
 
-def rebuild(qw):
+def rebuild(qw, remesh=True):
     """Step 1: the engine's own clean triangle copy of the shape, with its
-    crease list and its own flow map."""
+    crease list and its own flow map. With remesh off the engine keeps the
+    triangles it was handed (a thin shell: see operator.THIN_TRIS_PER_QUAD)
+    and only writes the crease list and the map."""
     for stale in (qw.remeshed_path, qw.field_path):
         if os.path.exists(stale):
             os.remove(stale)
-    qw.remeshAndField(remesh=True, enableSharp=True, sharpAngle=SHARP_ANGLE)
+    qw.remeshAndField(remesh=remesh, enableSharp=True, sharpAngle=SHARP_ANGLE)
     # The native stages can report success without writing their result
     # (seen upstream: xtrytofindme/QRemeshify a9afdf1, 2026-08-11). Handing
     # the next stage a missing file is a hard-crash road, so check on disk

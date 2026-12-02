@@ -54,6 +54,18 @@ VOXEL_SCRAPS_TRIS = 2_000
 # paper-thin sheet) would be slow and hungry: collapse the sculpt instead
 VOXEL_MAX_TRIS = 1_500_000
 
+# A thin shell skips the engine's own rebuild of the surface: the engine
+# sizes that rebuild by how ball-like the shape is (2000 / sphericity²
+# triangles, from its source), and a thin shell scores so low that the
+# engine works at 100K–190K triangles and takes minutes. Instead the copy
+# handed over is already at the size the engine should work at: this many
+# triangles per asked quad, within these bounds (per half when a symmetry
+# axis is on). Measured on the Goblin Armor (QUADRE_THIN_SHELL_DESIGN_
+# 2026-11-06): 8 per quad came out whole, 4 per quad left small holes
+THIN_TRIS_PER_QUAD = 8
+THIN_MIN_TRIS = 20_000
+THIN_MAX_TRIS = 100_000
+
 # The finishing pass keeps separate pieces from snapping onto each other.
 # Labelling the pieces of the original is plain Python, so it only runs
 # when the original is small enough for that to be quick
@@ -77,8 +89,11 @@ class _Job:
 
     def __init__(self, qw, target_faces, quad_count, obj_name,
                  original_location, sym_x, sym_y, n_parts, ref_co, ref_no,
-                 engine_matrix, host_dir):
+                 engine_matrix, host_dir, engine_rebuild=True):
         self.qw = qw
+        # False for a thin shell: the copy handed over is already at the
+        # engine's working size, and its own rebuild would blow that up
+        self.engine_rebuild = engine_rebuild
         # The engine runs as child processes until one fails to start;
         # from then on this job runs it inside Blender
         self.use_child = True
@@ -148,7 +163,7 @@ class _Job:
             try:
                 qw = Quadwild(step[1])
                 if step[0] == 'rebuild':
-                    stages.rebuild(qw)
+                    stages.rebuild(qw, remesh=len(step) < 3 or str(step[2]) != '0')
                 elif stages.layout(qw, step[2], lambda: self.cancel_requested) is None:
                     raise child.Stopped()
                 outcomes.append(None)
@@ -163,7 +178,9 @@ class _Job:
     def run(self):
         try:
             self._enter_stage(1)
-            failure = self._engine([('rebuild', self.qw.mesh_path)])[0]
+            failure = self._engine([
+                ('rebuild', self.qw.mesh_path, 1 if self.engine_rebuild else 0)
+            ])[0]
             if failure is not None:
                 raise failure
             if not os.path.exists(self.qw.remeshed_path):
@@ -388,9 +405,16 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             # the student's original mesh is never modified
             tri_count = sum(len(p.vertices) - 2 for p in mesh.polygons)
             simplified = tri_count > MAX_INPUT_TRIS
+            thin = False
+            # With symmetry on the engine only sees one half (or quarter)
+            sym_divisor = (2 if props.symmetry_x else 1) * (2 if props.symmetry_y else 1)
             if simplified:
                 self.report({'INFO'}, f"Shape has {tri_count:,} triangles — simplifying a copy first...")
-                temp_obj = self._make_decimated_copy(evaluated_obj, depsgraph)
+                per_part = max(props.quad_count // sym_divisor, 1)
+                thin_tris = sym_divisor * min(
+                    max(THIN_TRIS_PER_QUAD * per_part, THIN_MIN_TRIS), THIN_MAX_TRIS
+                )
+                temp_obj, thin = self._make_decimated_copy(evaluated_obj, depsgraph, thin_tris)
                 source_mesh = temp_obj.data
             else:
                 source_mesh = mesh
@@ -478,7 +502,6 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             # half the count (measured 2026-09-16: without this, X symmetry
             # delivered ~2.7× the typed number). The worker solves for the
             # density once the remeshed tri count exists
-            sym_divisor = (2 if sym_x else 1) * (2 if sym_y else 1)
             target_faces = max(props.quad_count // sym_divisor, 1)
 
             return _Job(
@@ -494,6 +517,7 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                 ref_no=ref_no,
                 engine_matrix=matrix.to_4x4(),
                 host_dir=os.path.dirname(bpy.app.binary_path),
+                engine_rebuild=not thin,
             )
 
         except EngineLoadError as e:
@@ -730,13 +754,17 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                         stack.append(other)
         return parts
 
-    def _make_decimated_copy(self, evaluated_obj, depsgraph):
+    def _make_decimated_copy(self, evaluated_obj, depsgraph, thin_tris):
         """Simplify a temporary copy of an oversized mesh down to the tri
         budget. Watertight shapes are voxel-remeshed (fast) and brought the
         rest of the way by edge collapse; open shapes are collapse-decimated
         from the start, because voxel remeshing turns an open shell into
         scraps. The voxel is never bigger than half the wall, so a thin
-        shell (armor, a cup, clothing) comes through whole, not in pieces."""
+        shell (armor, a cup, clothing) comes through whole, not in pieces.
+
+        Returns (the copy, whether the shape is a thin shell). A thin shell's
+        copy is brought to thin_tris triangles, the size the engine will work
+        at directly (see THIN_TRIS_PER_QUAD)."""
         temp_mesh = bpy.data.meshes.new_from_object(
             evaluated_obj, preserve_all_data_layers=False, depsgraph=depsgraph
         )
@@ -757,6 +785,8 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
         # on a closed mesh. The voxel is capped at half the wall; the count
         # is then brought down by edge collapse, never by a coarser voxel
         is_closed = False
+        thin = False
+        budget_max, budget_target = MAX_INPUT_TRIS, DECIMATE_TARGET_TRIS
         if area > 0:
             bm_check = bmesh.new()
             bm_check.from_mesh(temp_mesh)
@@ -764,7 +794,9 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             if is_closed:
                 thickness = 2.0 * abs(bm_check.calc_volume(signed=True)) / area
                 if voxel > thickness / 2.0:
+                    thin = True
                     voxel = thickness / 2.0
+                    budget_max = budget_target = thin_tris
                     self.report(
                         {'INFO'},
                         "Thin walls — simplifying at a finer size so they come through whole",
@@ -786,8 +818,8 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                 # Over budget: collapse edges down to it (1–3 s on a few
                 # hundred thousand triangles). Re-voxelizing coarser, as
                 # 0.4.7 did, is what shredded thin shells
-                if tris > MAX_INPUT_TRIS:
-                    self._collapse(temp_obj, DECIMATE_TARGET_TRIS)
+                if tris > budget_max:
+                    self._collapse(temp_obj, budget_target)
                     tris = sum(len(p.vertices) - 2 for p in temp_obj.data.polygons)
                 voxel_ok = tris >= VOXEL_SCRAPS_TRIS
 
@@ -804,10 +836,10 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                         evaluated_obj, preserve_all_data_layers=False, depsgraph=depsgraph
                     )
                     bpy.data.meshes.remove(scraps)
-                self._collapse(temp_obj, DECIMATE_TARGET_TRIS)
+                self._collapse(temp_obj, budget_target)
         finally:
             bpy.context.view_layer.objects.active = prev_active
-        return temp_obj
+        return temp_obj, thin
 
     def _collapse(self, obj, target_tris):
         """Edge-collapse the active object's mesh down to about target_tris."""

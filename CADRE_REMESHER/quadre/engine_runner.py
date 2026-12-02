@@ -5,7 +5,7 @@ Blender starts this file with its bundled Python, one process per engine
 step. If the engine hangs or crashes, this process is what stops — not
 Blender. Nothing here imports bpy.
 
-    python engine_runner.py <seconds> <ready file> rebuild <mesh.obj>
+    python engine_runner.py <seconds> <ready file> rebuild <mesh.obj> [<remesh 1|0>]
     python engine_runner.py <seconds> <ready file> layout <mesh.obj> <target faces>
 
 The ready file is written once the engine libraries have loaded: without
@@ -79,7 +79,7 @@ def main(argv):
 
     try:
         if step == 'rebuild':
-            stages.rebuild(qw)
+            stages.rebuild(qw, remesh=len(argv) < 5 or argv[4] != '0')
         elif step == 'layout':
             stages.layout(qw, int(argv[4]))
         else:
