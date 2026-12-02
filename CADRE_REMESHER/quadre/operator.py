@@ -96,8 +96,9 @@ class _Job:
     """
 
     def __init__(self, qw, target_faces, quad_count, obj_name,
-                 original_location, sym_x, sym_y, n_parts, ref_co, ref_no,
-                 engine_matrix, host_dir, engine_rebuild=True, input_closed=False):
+                 original_location, original_rotation, sym_x, sym_y, n_parts,
+                 ref_co, ref_no, engine_matrix, host_dir, engine_rebuild=True,
+                 input_closed=False):
         self.qw = qw
         # False for a thin shell: the copy handed over is already at the
         # engine's working size, and its own rebuild would blow that up
@@ -109,8 +110,10 @@ class _Job:
         # from then on this job runs it inside Blender
         self.use_child = True
         self.host_dir = host_dir
-        # Rotation + scale that took the original's own coordinates into
-        # the engine's (location is left out and restored at the end)
+        # What took the original's own coordinates into the engine's: its
+        # scale (and a parent's stretch). Its turn and its position are left
+        # out and put on the result object at the end, so the engine works
+        # along the shape's own axes
         self.engine_matrix = engine_matrix
         # Positions + normals of the mesh handed to the engine — what the
         # flow map reads the shape's curvature from
@@ -120,6 +123,7 @@ class _Job:
         self.quad_count = quad_count       # what the student typed
         self.obj_name = obj_name
         self.original_location = original_location
+        self.original_rotation = original_rotation
         self.sym_x = sym_x
         self.sym_y = sym_y
         self.n_parts = n_parts
@@ -468,11 +472,17 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             # Blender applies to it (a parent, delta transforms, any rotation
             # mode). Reading the object's own rotation and scale instead sent
             # a parented shape's result to the wrong place, size and turn.
-            # Rotation and scale go into the engine's space; the position is
-            # left out and put back on the result at the end
+            # The matrix is split in three. The position and the turn are
+            # left out and put on the result object at the end; what is left
+            # (the scale, and a parent's stretch) goes into the engine's
+            # space. Leaving the turn out keeps the engine on the shape's own
+            # axes, so Symmetry X means the shape's own X, as it does in
+            # Sculpt Mode and the Mirror modifier (with the turn baked in it
+            # meant the world's X: a turned character got its front mirrored
+            # onto its back)
             world = evaluated_obj.matrix_world.copy()
-            original_location = world.translation.copy()
-            matrix = world.to_3x3().to_4x4()
+            original_location, original_rotation, _ = world.decompose()
+            matrix = (original_rotation.to_matrix().inverted() @ world.to_3x3()).to_4x4()
             bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts)
 
             # Symmetry — bisect on chosen axes so QuadWild produces
@@ -543,6 +553,7 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                 quad_count=props.quad_count,
                 obj_name=obj.name,
                 original_location=original_location,
+                original_rotation=original_rotation,
                 sym_x=sym_x,
                 sym_y=sym_y,
                 n_parts=n_parts,
@@ -630,6 +641,7 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             context.view_layer.objects.active = final_obj
             final_obj.select_set(True)
             final_obj.location = job.original_location
+            final_obj.rotation_euler = job.original_rotation.to_euler()
 
             # If symmetry was used, mirror the mesh geometry back to a
             # complete solid object — no modifiers left behind
