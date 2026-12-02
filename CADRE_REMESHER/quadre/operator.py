@@ -915,10 +915,11 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
     def _make_decimated_copy(self, evaluated_obj, depsgraph, thin_tris):
         """Simplify a temporary copy of an oversized mesh down to the tri
         budget. Watertight shapes are voxel-remeshed (fast) and brought the
-        rest of the way by edge collapse; open shapes are collapse-decimated
-        from the start, because voxel remeshing turns an open shell into
-        scraps. The voxel is never bigger than half the wall, so a thin
-        shell (armor, a cup, clothing) comes through whole, not in pieces.
+        rest of the way by coarser voxel passes (a thin shell: by edge
+        collapse); open shapes are collapse-decimated from the start,
+        because voxel remeshing turns an open shell into scraps. For a thin
+        shell (armor, a cup, clothing) the voxel is never bigger than half
+        the wall, so it comes through whole, not in pieces.
 
         Returns (the copy, whether the shape is a thin shell). A thin shell's
         copy is brought to thin_tris triangles, the size the engine will work
@@ -973,12 +974,29 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                 mod.voxel_size = voxel
                 bpy.ops.object.modifier_apply(modifier=mod.name)
                 tris = sum(len(p.vertices) - 2 for p in temp_obj.data.polygons)
-                # Over budget: collapse edges down to it (1–3 s on a few
-                # hundred thousand triangles). Re-voxelizing coarser, as
-                # 0.4.7 did, is what shredded thin shells
-                if tris > budget_max:
+                # Over budget. A thin shell: collapse edges down to it (1–3 s
+                # on a few hundred thousand triangles); re-voxelizing coarser,
+                # as 0.4.7 did, is what shredded thin shells. Any other shape:
+                # the coarser voxel passes 0.4.7 made, pass for pass. The
+                # engine's layout is touchy about the copy it is handed, and
+                # collapsing ordinary sculpts too (0.4.8 to 0.4.12) moved
+                # which Quad Counts draw a broken layout: the class Chibi's
+                # eye sockets came out as ramps at 1,500 (2026-11-30). With
+                # this an ordinary sculpt gets the copy, and so the quads,
+                # that 0.4.7 gave it
+                if tris > budget_max and thin:
                     self._collapse(temp_obj, budget_target)
                     tris = sum(len(p.vertices) - 2 for p in temp_obj.data.polygons)
+                elif tris > budget_max:
+                    for _ in range(2):
+                        voxel *= 1.5
+                        mod = temp_obj.modifiers.new("_quadre_decimate", 'REMESH')
+                        mod.mode = 'VOXEL'
+                        mod.voxel_size = voxel
+                        bpy.ops.object.modifier_apply(modifier=mod.name)
+                        tris = sum(len(p.vertices) - 2 for p in temp_obj.data.polygons)
+                        if tris <= MAX_INPUT_TRIS:
+                            break
                 voxel_ok = tris >= VOXEL_SCRAPS_TRIS
 
             if not voxel_ok:
