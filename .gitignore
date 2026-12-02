@@ -38,3 +38,6 @@ CADRE_REMESHER/ab_harness/work/
 
 # A/B result pictures and meshes (include student sculpts by code): disk only
 CADRE_REMESHER/AB_20*/
+
+# The Quadre engine has its own repository (2026-11-06); never an embedded repo here
+QUADRE_ENGINE/
