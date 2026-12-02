@@ -100,8 +100,18 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
         mesh = obj.data
         original_mode = context.mode
 
+        if not mesh.polygons:
+            self.report({'WARNING'}, "This object has no faces to unwrap")
+            return {'CANCELLED'}
+        if not obj.visible_get():
+            self.report({'WARNING'}, "The active object is hidden - show it first")
+            return {'CANCELLED'}
+
         if original_mode != 'OBJECT':
             bpy.ops.object.mode_set(mode='OBJECT')
+        others = [o for o in context.selected_objects if o is not obj]
+        for o in others:
+            o.select_set(False)
 
         # --- Phase 1: Cluster faces and mark seams ---
         try:
@@ -110,6 +120,8 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
             import traceback
             traceback.print_exc()
             self.report({'ERROR'}, f"Face clustering failed: {str(e)}")
+            for o in others:
+                o.select_set(True)
             self._restore_mode(original_mode)
             return {'CANCELLED'}
 
@@ -124,7 +136,8 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
         bpy.ops.mesh.select_all(action='SELECT')
 
         try:
-            bpy.ops.uv.unwrap(method='MINIMUM_STRETCH', margin=0.01)
+            bpy.ops.uv.unwrap(method='MINIMUM_STRETCH', margin=0.01, iterations=10,
+                              fill_holes=True, correct_aspect=True, use_subsurf_data=False)
         except TypeError:
             # SLIM not available — fall back to ABF
             bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=0.01)
@@ -138,9 +151,15 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
         bpy.ops.uv.pack_islands(margin=0.01)
         bpy.ops.object.mode_set(mode='OBJECT')
 
-        self._restore_mode(original_mode)
-
+        # v0.3.6: measure while still in Object Mode. In Edit Mode the mesh's
+        # UV data reads as empty (it lives in the edit-mesh), which made
+        # v0.3.5 crash with "index 0 out of range, size 0" when the button
+        # was pressed from Edit Mode.
         stretch = self._measure_uv_stretch(mesh)
+
+        for o in others:
+            o.select_set(True)
+        self._restore_mode(original_mode)
         if stretch is None:
             verdict = ""
         elif stretch < 1.15:
@@ -185,7 +204,13 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
         return weighted
 
     def _cluster_and_seam(self, obj) -> str:
-        """Full pipeline: score edges → cluster faces → extract seams."""
+        """Full pipeline: score edges → cluster faces → extract seams.
+
+        v0.3.7: each loose part (connected group of faces) is clustered on
+        its own. Faces in different loose parts can never share a UV island,
+        and the seed spreading treats unreachable faces as distance zero, so
+        clustering a multi-part mesh in one go dumped every seed into the
+        first part (Suzanne: head + two eye shells → one stretched head)."""
         mesh = obj.data
 
         bm = bmesh.new()
@@ -199,11 +224,96 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
             bm.free()
             return "Mesh too simple to cluster"
 
+        face_adj, shared_edge = self._build_face_adjacency(bm)
+        components = self._connected_components(face_adj, num_faces)
+
+        if len(components) == 1:
+            labels = self._cluster_labels(bm, face_adj, shared_edge)
+        else:
+            labels = {}
+            offset = 0
+            for comp in components:
+                if len(comp) < 2:
+                    for f in comp:
+                        labels[f] = offset
+                    offset += 1
+                    continue
+                sub, orig_of = self._sub_bmesh(bm, comp)
+                sub_adj, sub_shared = self._build_face_adjacency(sub)
+                sub_labels = self._cluster_labels(sub, sub_adj, sub_shared)
+                sub.free()
+                for sub_idx, lab in sub_labels.items():
+                    labels[orig_of[sub_idx]] = lab + offset
+                offset += (max(sub_labels.values()) + 1) if sub_labels else 1
+
+        # --- Extract seams from cluster boundaries ---
+        seam_count = self._apply_seams_from_clusters(bm, mesh, labels)
+
+        num_islands = len(set(labels.values()))
+        bm.free()
+
+        parts_note = (
+            f" across {len(components)} loose parts" if len(components) > 1 else ""
+        )
+        return (
+            f"Auto seams: {num_islands} islands, "
+            f"{seam_count} seam edges{parts_note}"
+        )
+
+    def _connected_components(
+        self, face_adj: Dict[int, List[int]], num_faces: int
+    ) -> List[List[int]]:
+        """Group face indices into loose parts (edge-connected groups)."""
+        seen = [False] * num_faces
+        components = []
+        for start in range(num_faces):
+            if seen[start]:
+                continue
+            comp = []
+            queue = deque([start])
+            seen[start] = True
+            while queue:
+                f = queue.popleft()
+                comp.append(f)
+                for n in face_adj.get(f, []):
+                    if not seen[n]:
+                        seen[n] = True
+                        queue.append(n)
+            components.append(comp)
+        return components
+
+    def _sub_bmesh(self, bm, comp: List[int]):
+        """Copy of bm holding only the faces in comp.
+        Returns (sub_bmesh, {sub face index: original face index})."""
+        sub = bm.copy()
+        lay = sub.faces.layers.int.new("pawrappa_orig")
+        sub.faces.ensure_lookup_table()
+        keep = set(comp)
+        for f in sub.faces:
+            f[lay] = f.index
+        doomed = [f for f in sub.faces if f.index not in keep]
+        if doomed:
+            bmesh.ops.delete(sub, geom=doomed, context='FACES')
+        sub.verts.index_update()
+        sub.edges.index_update()
+        sub.faces.index_update()
+        sub.verts.ensure_lookup_table()
+        sub.edges.ensure_lookup_table()
+        sub.faces.ensure_lookup_table()
+        sub.normal_update()
+        orig_of = {f.index: f[lay] for f in sub.faces}
+        return sub, orig_of
+
+    def _cluster_labels(
+        self, bm, face_adj: Dict[int, List[int]],
+        shared_edge: Dict[Tuple[int, int], int],
+    ) -> Dict[int, int]:
+        """Steps 1-7 of the pipeline on one connected mesh: returns
+        {face index: cluster id} with contiguous ids starting at 0."""
+        num_faces = len(bm.faces)
+
         # --- Step 1: Score every edge ---
         edge_costs = self._compute_edge_costs(bm)
-
-        # --- Step 2: Build face adjacency (the dual graph) ---
-        face_adj, shared_edge = self._build_face_adjacency(bm)
 
         # --- Step 3: Determine number of initial clusters ---
         # More faces + lower merge threshold = more clusters
@@ -242,17 +352,7 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
         labels = self._merge_small_clusters(
             bm, labels, face_adj, shared_edge, edge_costs, min_faces=3
         )
-
-        # --- Step 8: Extract seams from cluster boundaries ---
-        seam_count = self._apply_seams_from_clusters(bm, mesh, labels)
-
-        num_islands = len(set(labels.values()))
-        bm.free()
-
-        return (
-            f"Auto seams: {num_islands} islands, "
-            f"{seam_count} seam edges"
-        )
+        return labels
 
     def _compute_edge_costs(self, bm) -> Dict[int, float]:
         """Score every edge: high cost = good seam candidate (hard to cross)."""
@@ -321,11 +421,28 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
 
         # Start with face 0 (deterministic)
         seeds = [0]
+        far_away = num_faces + 1
+        dist = [far_away] * num_faces
 
+        def spread(source):
+            dist[source] = 0
+            queue = deque([source])
+            while queue:
+                current = queue.popleft()
+                step = dist[current] + 1
+                for neighbor in face_adj.get(current, []):
+                    if dist[neighbor] > step:
+                        dist[neighbor] = step
+                        queue.append(neighbor)
+
+        spread(0)
         for _ in range(num_clusters - 1):
-            dist = self._multi_bfs_distance(seeds, face_adj, num_faces)
-            farthest = max(range(num_faces), key=lambda f: dist[f])
+            farthest = max(
+                range(num_faces),
+                key=lambda f: dist[f] if dist[f] != far_away else 0,
+            )
             seeds.append(farthest)
+            spread(farthest)
 
         return seeds
 
@@ -530,9 +647,12 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
             for c in labels.values():
                 cluster_sizes[c] = cluster_sizes.get(c, 0) + 1
 
+            live = len(cluster_sizes)
             for cluster_id, size in list(cluster_sizes.items()):
                 if size >= min_faces:
                     continue
+                if live <= 2:
+                    break
 
                 # Find all neighboring clusters and their boundary cost
                 neighbor_costs: Dict[int, float] = {}
@@ -562,6 +682,7 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
                 best_neighbor = min(neighbor_costs, key=neighbor_costs.get)
                 for face_idx in cluster_faces:
                     labels[face_idx] = best_neighbor
+                live -= 1
                 changed = True
 
         # Renumber contiguously
@@ -606,6 +727,9 @@ class PAWRAPPA_OT_face_cluster(bpy.types.Operator):
                 'EDIT_MESH': 'EDIT',
                 'SCULPT': 'SCULPT',
                 'OBJECT': 'OBJECT',
+                'PAINT_TEXTURE': 'TEXTURE_PAINT',
+                'PAINT_VERTEX': 'VERTEX_PAINT',
+                'PAINT_WEIGHT': 'WEIGHT_PAINT',
             }
             target = mode_map.get(original_mode, 'OBJECT')
             bpy.ops.object.mode_set(mode=target)

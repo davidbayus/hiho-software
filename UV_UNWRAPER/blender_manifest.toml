@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "pawrappa"
-version = "0.3.5"
+version = "0.3.7"
 name = "PaWrappa the UV Unwrapper"
 tagline = "One-click paintable UVs, no seam marking"
 maintainer = "Prof. David Bayus, CADRE Lab (SJSU)"
@@ -22,4 +22,6 @@ paths_exclude_pattern = [
   "__pycache__/",
   "/.git/",
   "/*.zip",
+  "/SESSION_REPORT_2026-03-30.md",
+  ".DS_Store",
 ]
