@@ -164,10 +164,13 @@ _TPOSE: Dict[str, Tuple[Tuple[float, float, float], float]] = {
 }
 
 
-# A-pose: the arm chain swings 45° down from the T-pose, the wrist roll goes
-# to 0, everything else is identical. Verbatim from ajc27 freemocap_apose.py
-# (the rest pose upstream's 2.0 GUI offers since 2026-09-24, addon PR #77).
-_APOSE: Dict[str, Tuple[Tuple[float, float, float], float]] = {
+# Upstream's A-pose: the arm chain swings 45° down from the T-pose, the wrist
+# roll goes to 0, everything else is identical. Verbatim from ajc27
+# freemocap_apose.py (the rest pose upstream's 2.0 GUI offers since 2026-09-24,
+# addon PR #77). Not in the menu since 1.5.12: the HIHO stance below took its
+# place. Kept as the record of what 1.5.8 to 1.5.11 built, as the base the
+# stance table starts from, and for diagnostics that compare against it.
+_APOSE_UPSTREAM: Dict[str, Tuple[Tuple[float, float, float], float]] = {
     **_TPOSE,
     "upper_arm.R": ((0, math.radians(-135), 0), math.radians(-135)),
     "upper_arm.L": ((0, math.radians(135), 0), math.radians(135)),
@@ -179,18 +182,91 @@ _APOSE: Dict[str, Tuple[Tuple[float, float, float], float]] = {
     **_finger_chain_pose("L", 135),
 }
 
-_REST_POSES = {"APOSE": _APOSE, "TPOSE": _TPOSE}
+# The HIHO stance (1.5.12): Auto-Rig Pro's articulation on HIHO's own bones.
+# Arms 21° below horizontal, elbows bent 12°, knees 7°, hands flat, fingers
+# gently curled. The menu calls it "A-pose" and the stored identifier stays
+# "APOSE", so every machine that saved "A-pose" builds the stance by itself.
+# RIGHT side only, in DEGREES: ((Euler X, Y, Z), roll). The left side is the
+# exact mirror (Euler Y, Euler Z and the roll change sign). Bones not listed
+# keep upstream's entry. 27 right-side bones = 54 bones changed.
+# How the numbers were made and proven: REST_STANCE_DESIGN_2026-11-27.md.
+# Generated from the table file; do not edit by hand.
+_STANCE_RIGHT_DEG: Dict[str, Tuple[Tuple[float, float, float], float]] = {
+    "upper_arm.R":    ((-8.981, -111.419, 3.357), -110.16),
+    "forearm.R":      ((7.827, -111.032, -1.987), -112.235),
+    "hand.R":         ((19.944, -89.621, -20.258), -90.034),
+    "thumb.carpal.R": ((87.505, -91.198, -39.62), -0.134),
+    "thumb.01.R":     ((-24.597, -110.873, 54.58), -34.021),
+    "thumb.02.R":     ((-61.675, -114.773, 65.773), -16.389),
+    "thumb.03.R":     ((97.193, -69.456, -96.93), -3.558),
+    "palm.01.R":      ((22.278, -87.15, -8.04), 3.454),
+    "f_index.01.R":   ((16.805, -94.483, -13.935), -4.406),
+    "f_index.02.R":   ((13.368, -100.366, -8.588), -10.555),
+    "f_index.03.R":   ((0.274, -106.177, -0.134), -16.197),
+    "palm.02.R":      ((16.142, -83.882, -15.331), 6.205),
+    "f_middle.01.R":  ((8.858, -97.978, -6.312), -8.07),
+    "f_middle.02.R":  ((-2.519, -100.138, 1.631), -10.049),
+    "f_middle.03.R":  ((-0.643, -107.102, 0.3), -17.048),
+    "palm.03.R":      ((34.322, -88.246, -44.085), 1.252),
+    "f_ring.01.R":    ((-24.556, -95.382, 19.661), -4.699),
+    "f_ring.02.R":    ((-3.575, -101.908, 2.137), -11.734),
+    "f_ring.03.R":    ((7.878, -108.592, -3.42), -19.227),
+    "palm.04.R":      ((-14.304, -93.638, -6.716), -2.484),
+    "f_pinky.01.R":   ((-9.353, -101.507, 5.701), -11.002),
+    "f_pinky.02.R":   ((-3.883, -106.794, 1.843), -16.454),
+    "f_pinky.03.R":   ((-2.34, -115.02, 0.708), -24.633),
+    "thigh.R":        ((3.478, -169.985, -0.393), 10.426),
+    "shin.R":         ((-3.559, -171.353, 0.345), 8.326),
+    "foot.R":         ((106.213, 0, 0), 0),
+    "heel.02.R":      ((-140, 0, 0), 0),
+}
+
+
+def _stance_table() -> Dict[str, Tuple[Tuple[float, float, float], float]]:
+    table = dict(_APOSE_UPSTREAM)
+    for name, ((x, y, z), roll) in _STANCE_RIGHT_DEG.items():
+        table[name] = (
+            (math.radians(x), math.radians(y), math.radians(z)), math.radians(roll))
+        table[name[:-1] + "L"] = (
+            (math.radians(x), math.radians(-y), math.radians(-z)), math.radians(-roll))
+    return table
+
+
+_STANCE = _stance_table()
+
+_REST_POSES = {"APOSE": _STANCE, "TPOSE": _TPOSE}
 
 
 def rest_pose_table() -> Dict[str, Tuple[Tuple[float, float, float], float]]:
-    """The rest pose the preferences ask for (A-pose unless switched to T)."""
+    """The rest pose the preferences ask for: the A-pose (since 1.5.12 the
+    HIHO stance) unless switched to T."""
     choice = "APOSE"
     try:
         addon_id = __package__.rsplit(".", 1)[0]
         choice = bpy.context.preferences.addons[addon_id].preferences.rest_pose
     except (KeyError, AttributeError):
         pass
-    return _REST_POSES.get(choice, _APOSE)
+    return _REST_POSES.get(choice, _STANCE)
+
+
+def _standing_height(rest_pose, bone_lengths: Dict[str, float]) -> float:
+    """Hip height that rests the lowest point of the feet on the floor.
+
+    For each leg: how far down the thigh and the shin reach in this rest pose
+    (bone length times how steeply the bone points down), plus the foot or the
+    heel, whichever ends lower. The two legs are averaged, as upstream does.
+    """
+    def reach(bone_name: str) -> float:
+        rotation, _roll = rest_pose[bone_name]
+        direction = mathutils.Euler(rotation, "XYZ").to_matrix() @ mathutils.Vector((0.0, 0.0, 1.0))
+        default = _ARMATURE_DEFINITION[bone_name].get("default_length", 0.05)
+        return -direction.z * bone_lengths.get(bone_name, default)
+
+    total = 0.0
+    for side in ("R", "L"):
+        total += reach(f"thigh.{side}") + reach(f"shin.{side}")
+        total += max(reach(f"foot.{side}"), reach(f"heel.02.{side}"))
+    return total / 2.0
 
 
 # ---- Public API -------------------------------------------------------------
@@ -244,6 +320,11 @@ def build_freemocap_armature(
     avg_shin = (bone_lengths.get("shin.R", 0.4) + bone_lengths.get("shin.L", 0.4)) / 2.0
     avg_thigh = (bone_lengths.get("thigh.R", 0.4) + bone_lengths.get("thigh.L", 0.4)) / 2.0
     pelvis_z = avg_ankle_proj + avg_shin + avg_thigh
+    # The lines above are upstream's straight-leg sum and stay as they are for
+    # upstream's T-pose (1:1). Any other rest pose bends or angles the legs, so
+    # its hip height comes from the table's own angles instead.
+    if rest_pose is not _TPOSE:
+        pelvis_z = _standing_height(rest_pose, bone_lengths)
 
     bpy.ops.object.armature_add(enter_editmode=False, align="WORLD", location=(0, 0, 0))
     rig = bpy.context.active_object

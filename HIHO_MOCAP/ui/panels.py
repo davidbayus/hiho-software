@@ -10,10 +10,13 @@ so a student processing yesterday's take never has to bring cameras up first.
 """
 
 import os
+from datetime import date, datetime
 
 import bpy
 
 from ..operators import STATE, norm_path
+from ..operators.calibration import TOML_TAKE_SUFFIX
+from ..operators.cleanup import panel_state
 
 
 def _badge_take(name: str) -> str:
@@ -22,6 +25,26 @@ def _badge_take(name: str) -> str:
     if len(name) > 5 and name[:4].isdigit() and name[4] == "-":
         return name[5:]
     return name
+
+
+def _calibration_line(toml_path: str, today=None):
+    """(text, earlier_day) for the Calib box's calibration, from the time
+    stamp in its file name; None when the name carries no time. Pure string
+    work: the panel draws often, so no disk and no JSON here."""
+    name = os.path.basename(toml_path or "")
+    if not name.endswith(TOML_TAKE_SUFFIX):
+        return None
+    try:
+        dt = datetime.strptime(name[:-len(TOML_TAKE_SUFFIX)], "%Y-%m-%d_%H-%M-%S")
+    except ValueError:
+        return None
+    # Built by hand: %-d / %-I break on Windows.
+    when = (dt.strftime("%a %b ") + str(dt.day) + ", " + str(dt.hour % 12 or 12)
+            + dt.strftime(":%M %p"))
+    if dt.date() < (today or date.today()):
+        return (f"This calibration is from an earlier day ({when}). "
+                "If the cameras were moved, calibrate again.", True)
+    return (f"Using the calibration from {when}.", False)
 
 
 def _board_take_unsolved(take_path: str) -> bool:
@@ -110,6 +133,14 @@ class HIHO_MOCAP_PT_main(bpy.types.Panel):
         row.operator("hiho_mocap.check_calibration", icon='SEQ_HISTOGRAM', text="Check")
         layout.prop(scene_settings, "calibration_take_path", text="Board take")
         layout.prop(scene_settings, "charuco_square_mm", text="Square size (mm)")
+        calib_line = _calibration_line(scene_settings.calibration_toml_path)
+        if calib_line:
+            text, earlier = calib_line
+            # Yellow triangle for an earlier day, never red: red is for failures.
+            col = layout.box().column(align=True)
+            for i, line in enumerate(_rows(text)):
+                col.label(text=line, icon=('ERROR' if earlier else 'INFO') if i == 0
+                          else 'BLANK1')
         verdict = scene_settings.calibration_verdict
         if verdict:
             px = scene_settings.calibration_quality_px
@@ -190,24 +221,22 @@ class HIHO_MOCAP_PT_main(bpy.types.Panel):
         layout.operator("hiho_mocap.add_camera_videos", icon='IMAGE_DATA',
                         text="Add Camera Videos")
 
-        # --- Cleanup (opt-in; Lock Feet is its first tenant) ------------------
-        # Only when its checkbox at the bottom is ticked. It edits the tracking
-        # empties, so it has to sit BEFORE Bake. One slot, two states
-        # (UNLOCK_TOGGLE_DESIGN_2026-08-12): while the current take is locked
-        # the slot shows Unlock, for before/after comparison.
-        if prefs is not None and prefs.show_lock_feet:
-            layout.separator()
-            layout.label(text="Cleanup (optional)", icon='BRUSH_DATA')
-            stash = STATE.get("lock_feet_stash")
-            locked_here = False
-            if stash and stash["locked"] and scene_settings.last_processed_path:
-                folder = os.path.basename(os.path.dirname(os.path.dirname(
-                    norm_path(scene_settings.last_processed_path))))
-                locked_here = stash["take"] == f"HIHO_MOCAP_Skelly_{folder}"
-            if locked_here:
-                layout.operator("hiho_mocap.unlock_feet", icon='SNAP_OFF')
-            else:
-                layout.operator("hiho_mocap.lock_feet", icon='SNAP_ON')
+        # --- Cleanup (always shown since 1.5.14) -----------------------------
+        # David, 2026-11-27: "Both always shown". Both tools edit the tracking
+        # empties, so they sit BEFORE Bake. Each row has two states: while a tool
+        # is on for the current take its row offers the opposite, for before/after
+        # comparison. One shared store behind both: operators/cleanup.py.
+        layout.separator()
+        layout.label(text="Cleanup (optional)", icon='BRUSH_DATA')
+        feet_on, hands_on = panel_state(scene_settings.last_processed_path)
+        if feet_on:
+            layout.operator("hiho_mocap.unlock_feet", icon='SNAP_OFF')
+        else:
+            layout.operator("hiho_mocap.lock_feet", icon='SNAP_ON')
+        if hands_on:
+            layout.operator("hiho_mocap.unsteady_hands", icon='LOOP_BACK')
+        else:
+            layout.operator("hiho_mocap.steady_hands", icon='VIEW_PAN')
 
         # --- 6. Bake + Export (moved up from the Studio panel) -----------------
         # Both work on the selected rig, and Spawn Rig selects the rig it just
@@ -260,5 +289,4 @@ class HIHO_MOCAP_PT_main(bpy.types.Panel):
         # Never the steps of a session: only unfinished tools ADDED on top.
         if prefs is not None:
             layout.separator()
-            layout.prop(prefs, "show_lock_feet")
             layout.prop(prefs, "show_studio_tools")

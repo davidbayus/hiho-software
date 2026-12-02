@@ -9,7 +9,8 @@ knee/hip compensation, upper-body steadying. Deliberate deviations
 (keyframe-index space, fps-scaled defaults handled by the caller, dead
 lock_xy switch dropped, missing markers skipped, set-based upper body,
 exact cubic ankle solve where upstream's gradient descent under-steps):
-FOOT_LOCKING_DESIGN_2026-08-11.md.
+FOOT_LOCKING_DESIGN_2026-08-11.md. The ankle solve keeps the best-fit
+answer only: ANKLE_BEST_FIT_DESIGN_2026-11-27.md.
 
 Pure numpy — no bpy. Arrays are modified in place; the operator owns all
 Blender I/O.
@@ -75,8 +76,20 @@ def _solve_ankle_z(current_z, ankle_xy, toe, heel, len_toe, len_heel):
     on every plant frame (measured on the 2026-08-01 perimeter walk —
     design doc, deviation g). The objective
         f(z) = (|ankle-toe|^2 - len_toe^2)^2 + (|ankle-heel|^2 - len_heel^2)^2
-    has f'(z)/4 cubic in z, so we solve it exactly and keep the physical
-    root (above the foot) nearest the ankle's current height.
+    has f'(z)/4 cubic in z with a positive leading term, so its HIGHEST
+    real root is always a minimum of f (f' crosses from negative to
+    positive there): the best fit with the ankle above the foot. We solve
+    the cubic exactly and keep that root.
+
+    Until 2026-11-27 this kept "the root at or above the foot nearest the
+    ankle's current height" without checking it was a minimum. With heel
+    and toe level on the floor, z = floor is a root too, and a local
+    MAXIMUM (the worst fit, ankle flat on the floor); it was kept on 2 to
+    21 in 100 re-solved frames of real takes, a 5 to 8 cm one-frame drop of
+    the leg and body (ANKLE_BEST_FIT_DESIGN_2026-11-27.md).
+
+    current_z is only a guard for "no real root", which a real cubic
+    cannot produce.
     """
     ht2 = (ankle_xy[0] - toe[0]) ** 2 + (ankle_xy[1] - toe[1]) ** 2
     hh2 = (ankle_xy[0] - heel[0]) ** 2 + (ankle_xy[1] - heel[1]) ** 2
@@ -90,10 +103,9 @@ def _solve_ankle_z(current_z, ankle_xy, toe, heel, len_toe, len_heel):
         -(zt**3 + zh**3 + at * zt + ah * zh),
     ])
     real = roots[np.abs(roots.imag) < 1e-9].real
-    cand = real[real >= max(zt, zh)]
-    if cand.size == 0:
-        cand = real if real.size else np.array([current_z])
-    return float(cand[np.argmin(np.abs(cand - current_z))])
+    if real.size == 0:
+        return float(current_z)
+    return float(real.max())
 
 
 def lock_feet(

@@ -6,12 +6,19 @@ there are no keyframes to clean up, retime, or export. Baking samples the
 final visual pose on every frame of the scene range, writes keyframes the
 bones own, strips the live constraints, and hides the tracking empties.
 Re-running Load Take + Spawn Rig rebuilds the live version any time.
+Since 1.5.15 the keys are written one batch per curve
+(BAKE_SPEED_AND_ESCAPE_DESIGN_2026-12-02.md).
+Since 1.5.16 the panel button reads the motion in chunks, and Esc cancels
+the reading with nothing changed.
 Design + David's locked choices: BAKE_ANIMATION_DESIGN_2026-07-02.md.
 """
+import time
+
 import bpy
 import numpy as np
 
 from ..core.bind_to_rig import clear_hiho_constraints
+from . import STATE
 
 
 def _iter_fcurves(action):
@@ -88,11 +95,79 @@ def _quaternion_continuity_pass(action):
     return bones_fixed, keys_fixed
 
 
+def _split_samples(pose_bones, samples):
+    """Matrices -> each bone's own location / rotation / scale numbers, frame by frame.
+
+    Blender does the split itself, exactly as 1.5.14 did it: assign matrix_basis,
+    read the properties back. That needs no frame change, so it is quick.
+    """
+    total = len(samples)
+    channels = []
+    for b, pb in enumerate(pose_bones):
+        quat = pb.rotation_mode == 'QUATERNION'
+        loc = np.empty((total, 3))
+        rot = np.empty((total, 4 if quat else 3))
+        scale = np.empty((total, 3))
+        for i in range(total):
+            pb.matrix_basis = samples[i][b]
+            loc[i] = pb.location
+            rot[i] = pb.rotation_quaternion if quat else pb.rotation_euler
+            scale[i] = pb.scale
+        channels.append((
+            ("location", loc),
+            ("rotation_quaternion" if quat else "rotation_euler", rot),
+            ("scale", scale),
+        ))
+    return channels
+
+
+def _write_keys(arm, pose_bones, frames, channels):
+    """Every key of the bake, one batch per curve.
+
+    Until 1.5.14 Bake called keyframe_insert once per bone per frame: about 2.3
+    million calls on a 60 s take, each making Blender re-solve the whole curve so
+    far (three minutes of frozen Blender). A new curve now gets all its keys at
+    once, the way core/output_rig.py writes the tracking empties. A curve that
+    already holds keys (a second bake, a rig keyed by hand) goes through Blender's
+    own replace-or-insert call instead, so keys outside the baked range survive
+    as they always did. Same curves either way, checked key for key against
+    1.5.14: BAKE_SPEED_AND_ESCAPE_DESIGN_2026-12-02.md.
+    """
+    anim = arm.animation_data or arm.animation_data_create()
+    if anim.action is None:
+        anim.action = bpy.data.actions.new(f"{arm.name}Action")
+    action = anim.action
+    total = len(frames)
+    frame_numbers = np.asarray(frames, dtype=np.float64)
+    for pb, bone_channels in zip(pose_bones, channels):
+        base = pb.path_from_id()
+        for prop, values in bone_channels:
+            for index in range(values.shape[1]):
+                fc = action.fcurve_ensure_for_datablock(
+                    arm, f"{base}.{prop}", index=index, group_name=pb.name)
+                if len(fc.keyframe_points) == 0:
+                    fc.keyframe_points.add(count=total)
+                    co = np.empty(2 * total)
+                    co[0::2] = frame_numbers
+                    co[1::2] = values[:, index]
+                    fc.keyframe_points.foreach_set("co", co)
+                else:
+                    points = fc.keyframe_points
+                    for i in range(total):
+                        points.insert(frames[i], float(values[i, index]), options={'FAST'})
+                fc.update()
+    return action
+
+
+_READ_CHUNK_SECONDS = 0.05   # one timer tick reads this long, then hands the window back
+
+
 class HIHO_MOCAP_OT_bake_animation(bpy.types.Operator):
     """Write one keyframe per frame onto the selected rig's bones over the
     scene frame range, then remove the live tracking constraints and hide the
     tracking empties. Load Take + Spawn Rig rebuilds the live rig anytime."""
-    bl_description = "Step 6. Turns the motion into real keyframes on the rig, so you can edit it or export it. Click the rig first"
+    bl_description = ("Step 6. Turns the motion into real keyframes on the rig, so you can edit it "
+                      "or export it. Click the rig first. Esc cancels while it reads the motion")
     bl_idname = "hiho_mocap.bake_animation"
     bl_label = "Bake Animation"
     bl_options = {'REGISTER', 'UNDO'}
@@ -101,46 +176,63 @@ class HIHO_MOCAP_OT_bake_animation(bpy.types.Operator):
     def poll(cls, context):
         return context.object is not None and context.object.type == 'ARMATURE'
 
-    def execute(self, context):
+    # Bake has two halves. READING the motion changes nothing but the current
+    # frame, so it can be stopped at any moment: pressed from the panel it runs
+    # in short chunks on a timer, and Esc cancels with nothing changed (1.5.16).
+    # WRITING (constraints off, keys on, empties hidden) happens in one go at
+    # the end. A script that calls the operator gets both halves straight
+    # through. Design: BAKE_SPEED_AND_ESCAPE_DESIGN_2026-12-02.md.
+
+    def _begin(self, context):
         arm = context.object
         scn = context.scene
-        f0, f1 = scn.frame_start, scn.frame_end
-        frame_before = scn.frame_current
-        pose_bones = list(arm.pose.bones)
-        total = f1 - f0 + 1
+        self._arm_name = arm.name
+        self._frame_before = scn.frame_current
+        self._frames = list(range(scn.frame_start, scn.frame_end + 1))
+        self._bone_names = [pb.name for pb in arm.pose.bones]
+        self._samples = []
+        self._timer = None
+        context.window_manager.progress_begin(0, 100)
 
-        wm = context.window_manager
-        wm.progress_begin(0, 100)
-
-        # Pass 1: sample the constraint-driven pose per frame. Keys are only
-        # written in pass 2, after the constraints are gone, so the sampling
-        # is never contaminated by the keys being inserted.
-        samples = {}
-        for i, f in enumerate(range(f0, f1 + 1)):
-            scn.frame_set(f)
-            samples[f] = {
-                pb.name: arm.convert_space(pose_bone=pb, matrix=pb.matrix,
-                                           from_space='POSE', to_space='LOCAL')
+    def _read_some(self, context, arm, budget):
+        """Sample the constraint-driven pose frame by frame until `budget`
+        seconds are used (None = every frame). True once all frames are read.
+        Keys are only written afterwards, with the constraints gone, so the
+        sampling is never contaminated by the keys being written."""
+        scn = context.scene
+        pose_bones = [arm.pose.bones[name] for name in self._bone_names]
+        total = len(self._frames)
+        started = time.perf_counter()
+        while len(self._samples) < total:
+            scn.frame_set(self._frames[len(self._samples)])
+            self._samples.append([
+                arm.convert_space(pose_bone=pb, matrix=pb.matrix,
+                                  from_space='POSE', to_space='LOCAL')
                 for pb in pose_bones
-            }
-            wm.progress_update(int(50 * i / total))
+            ])
+            if budget is not None and time.perf_counter() - started >= budget:
+                break
+        context.window_manager.progress_update(
+            int(50 * len(self._samples) / max(total, 1)))
+        return len(self._samples) >= total
+
+    def _finish(self, context, arm):
+        scn = context.scene
+        wm = context.window_manager
+        pose_bones = [arm.pose.bones[name] for name in self._bone_names]
+        frames = self._frames
+        total = len(frames)
 
         # Only OUR constraints come off. A character with its own rigging (a
         # downloaded rig, a student's IK, CloudRig) keeps it — removing every
         # constraint unconditionally destroyed that setup in one click.
         constraint_count = clear_hiho_constraints(arm)
 
-        for i, f in enumerate(range(f0, f1 + 1)):
-            scn.frame_set(f)
-            for pb in pose_bones:
-                pb.matrix_basis = samples[f][pb.name]
-                pb.keyframe_insert("location", frame=f)
-                if pb.rotation_mode == 'QUATERNION':
-                    pb.keyframe_insert("rotation_quaternion", frame=f)
-                else:
-                    pb.keyframe_insert("rotation_euler", frame=f)
-                pb.keyframe_insert("scale", frame=f)
-            wm.progress_update(50 + int(50 * i / total))
+        # Every key in one batch per curve (1.5.15). No frame change.
+        if total:
+            channels = _split_samples(pose_bones, self._samples)
+            wm.progress_update(75)
+            _write_keys(arm, pose_bones, frames, channels)
 
         bones_respelled = keys_respelled = 0
         if arm.animation_data and arm.animation_data.action:
@@ -149,7 +241,7 @@ class HIHO_MOCAP_OT_bake_animation(bpy.types.Operator):
             bones_respelled, keys_respelled = _quaternion_continuity_pass(action)
 
         hidden = self._hide_tracking_empties(arm)
-        scn.frame_set(frame_before)
+        scn.frame_set(self._frame_before)
         wm.progress_end()
 
         spelling = (f"{keys_respelled} keys re-spelled on {bones_respelled} bones"
@@ -160,6 +252,59 @@ class HIHO_MOCAP_OT_bake_animation(bpy.types.Operator):
                     f"empties hidden; quaternion spelling: {spelling}. "
                     f"The bones own the keyframes now.")
         return {'FINISHED'}
+
+    def execute(self, context):
+        self._begin(context)
+        arm = context.object
+        self._read_some(context, arm, None)
+        return self._finish(context, arm)
+
+    def invoke(self, context, event):
+        self._begin(context)
+        wm = context.window_manager
+        self._timer = wm.event_timer_add(0.01, window=context.window)
+        wm.modal_handler_add(self)
+        context.workspace.status_text_set("Baking: reading the motion. Esc cancels.")
+        return {'RUNNING_MODAL'}
+
+    def modal(self, context, event):
+        if event.type == 'ESC' and event.value == 'PRESS':
+            return self._stop(context, "Bake cancelled. Nothing changed.")
+        if event.type != 'TIMER':
+            # Nothing else gets through while the motion is being read: a
+            # click or a key could change the scene under the reading.
+            return {'RUNNING_MODAL'}
+        arm = bpy.data.objects.get(self._arm_name)
+        if arm is None or arm.type != 'ARMATURE':
+            return self._stop(context, "Bake stopped: the rig is gone. Nothing changed.")
+        if not self._read_some(context, arm, _READ_CHUNK_SECONDS):
+            done = int(100 * len(self._samples) / max(len(self._frames), 1))
+            context.workspace.status_text_set(
+                f"Baking: reading the motion, {done} in 100. Esc cancels.")
+            return {'RUNNING_MODAL'}
+        self._end_modal(context)
+        return self._finish(context, arm)
+
+    def cancel(self, context):
+        # Blender ends the operator from outside (the window closes, a file loads).
+        self._end_modal(context)
+        context.window_manager.progress_end()
+
+    def _end_modal(self, context):
+        if self._timer is not None:
+            context.window_manager.event_timer_remove(self._timer)
+            self._timer = None
+        workspace = getattr(context, "workspace", None)
+        if workspace is not None:
+            workspace.status_text_set(None)
+
+    def _stop(self, context, message):
+        self._end_modal(context)
+        context.scene.frame_set(self._frame_before)
+        context.window_manager.progress_end()
+        self.report({'INFO'}, message)
+        STATE["status_text"] = message
+        return {'CANCELLED'}
 
     @staticmethod
     def _hide_tracking_empties(arm):

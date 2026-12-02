@@ -20,6 +20,7 @@ from ..core.output_rig import spawn_skelly_from_recording
 from ..core.scene_clock import set_scene_clock_from_take
 from ..core.virtual_landmarks import ensure_virtual_empties
 from . import STATE, norm_path
+from .cleanup import forget as forget_cleanup
 
 
 class HIHO_MOCAP_OT_spawn_rig(bpy.types.Operator):
@@ -49,6 +50,7 @@ class HIHO_MOCAP_OT_spawn_rig(bpy.types.Operator):
         skelly_name = f"HIHO_MOCAP_Skelly_{folder_name}"
 
         _purge_existing(rig_name, skelly_name)
+        forget_cleanup(skelly_name)
 
         try:
             skelly_root = spawn_skelly_from_recording(recording_folder)

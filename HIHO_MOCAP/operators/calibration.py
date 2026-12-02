@@ -14,6 +14,7 @@ import bpy
 
 from . import STATE, get_data_home, get_env_python, norm_path
 from .external_capture import launch_capture
+from ..core import setup_memory
 from ..core.calibration_quality import run_score
 from ..core.external_runner import ExternalProcessRunner
 
@@ -37,6 +38,20 @@ def _take_from_toml_name(toml_path: str) -> str:
 
 def _addon_root():
     return os.path.dirname(os.path.dirname(__file__))
+
+
+def _remember_solve(toml: str, take_dir: str, gp: str) -> None:
+    """Every finished solve is remembered, floor OK or not (David, 2026-11-19:
+    "B, the newest"), so a new file never quietly switches to an older one."""
+    if toml:
+        setup_memory.save_calibration(toml, take_dir, gp)
+
+
+def _remember_quality(toml: str, ok: bool, verdict: str = "", px: float = -1.0) -> None:
+    if ok:
+        setup_memory.save_quality(toml, verdict, px)
+    else:
+        setup_memory.clear_quality(toml)
 
 
 def _score_script():
@@ -73,6 +88,7 @@ class HIHO_MOCAP_OT_check_calibration(bpy.types.Operator):
             s.calibration_quality_px = result["px"]
             s.calibration_verdict = result["verdict"]
             s.calibration_badge_take = _take_from_toml_name(toml)
+            _remember_quality(toml, True, result["verdict"], result["px"])
             self.report({'INFO'}, f"Calibration quality: {result['verdict']} "
                                   f"({result['px']:.2f} px)")
             return {'FINISHED'}
@@ -80,6 +96,7 @@ class HIHO_MOCAP_OT_check_calibration(bpy.types.Operator):
         s.calibration_quality_px = -1.0
         s.calibration_verdict = ""
         s.calibration_badge_take = ""
+        _remember_quality(toml, False)
         self.report({'ERROR'}, result["error"])
         return {'CANCELLED'}
 
@@ -179,6 +196,7 @@ def _poll_calibration():
                 STATE["status_text"] = "Calibration complete. Click Check Calibration for quality."
             if runner.output_path:
                 scene.calibration_toml_path = runner.output_path
+            _remember_solve(runner.output_path or "", runner.recording_dir, gp)
         STATE["processor"] = None
         _redraw_panels()
         return None

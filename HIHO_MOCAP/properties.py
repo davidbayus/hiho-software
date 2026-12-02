@@ -297,29 +297,32 @@ class HIHO_MOCAP_AddonPreferences(bpy.types.AddonPreferences):
         name="Rig rest pose",
         description=(
             "The pose the skeleton is built in before the motion plays. "
-            "A-pose (arms 45 degrees down) is what characters are modeled "
-            "around and what rigging tools expect; T-pose matches "
+            "A-pose (arms a little down, soft elbows and knees, hands flat) "
+            "is what characters are modeled around and what rigging tools "
+            "expect; T-pose matches "
             "FreeMoCap's default. Same bones and constraints either way. "
             "Set once per machine"
         ),
         items=[
-            ('APOSE', "A-pose", "Arms 45 degrees down, fingers fanned (HIHO default)"),
+            ('APOSE', "A-pose", "Arms a little down with soft elbows and knees, hands flat, "
+                                "fingers curled: the standard rigging stance (HIHO default)"),
             ('TPOSE', "T-pose", "Arms straight out (FreeMoCap default)"),
         ],
         default='APOSE',
     )
 
-    # The two opt-in checkboxes at the bottom of the panel
-    # (PANEL_REDESIGN_DESIGN_2026-09-19, section 9). Per COMPUTER on purpose:
-    # ticked once on the studio laptop they survive every new file, while a
-    # student machine starts clean. The six steps of a session are never
-    # behind either box; these only ADD unfinished tools on top.
+    # The one opt-in checkbox left at the bottom of the panel, "Studio tools"
+    # (PANEL_REDESIGN_DESIGN_2026-09-19, section 9): per COMPUTER on purpose, it
+    # only ADDS unfinished tools on top of the steps of a session.
+    # The Lock Feet checkbox below is no longer drawn or read (the Cleanup tools
+    # are always shown since 1.5.14) but stays defined, so a rollback to 1.5.13
+    # still finds the choice this machine made and saved preferences keep their shape.
     show_lock_feet: bpy.props.BoolProperty(
-        name="Lock Feet (cleanup)",
+        name="Lock Feet (cleanup), not used since 1.5.14",
         description=(
-            "Show the Lock Feet button between Rig and Bake. It holds each "
-            "foot to the floor while it is planted. Still being tested, so it "
-            "starts switched off"
+            "Not used since 1.5.14: the Cleanup tools (Lock Feet, Steady Hands) "
+            "are always shown. Kept so an older build installed over this one "
+            "still finds the setting"
         ),
         default=False,
     )
@@ -338,5 +341,4 @@ class HIHO_MOCAP_AddonPreferences(bpy.types.AddonPreferences):
         self.layout.prop(self, "fmc2_env_python")
         self.layout.prop(self, "data_home")
         self.layout.prop(self, "rest_pose")
-        self.layout.prop(self, "show_lock_feet")
         self.layout.prop(self, "show_studio_tools")

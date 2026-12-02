@@ -17,6 +17,7 @@ from typing import Optional
 
 import bpy
 
+from ..core import setup_memory
 from ..core.external_runner import ExternalProcessRunner
 from . import STATE, get_data_home, get_env_python
 
@@ -84,6 +85,8 @@ def _poll_capture() -> Optional[float]:
             if csv:
                 # The picker's selection becomes the recording list.
                 s.camera_ids = csv
+                setup_memory.save_cameras(csv)
+                STATE["ring_seen_csv"] = csv
                 STATE["status_text"] = f"Recording cameras {csv}."
             elif csv == "":
                 # Everything was excluded. Keep the old list; Record refuses to

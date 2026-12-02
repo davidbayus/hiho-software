@@ -20,6 +20,8 @@ STATE = {
     "capture_kind": "",                 # "preview" | "record" | "calibration"
     "capture_take_attr": "",            # scene prop to fill with the take path on success
     "status_text": "",                  # Live status text shown in the panel
+    "ring_seen_csv": "",                # ring the picker returned in THIS Blender session
+    "cleanup": None,  # the Cleanup slot's shared store (operators/cleanup.py)
 }
 
 
@@ -123,3 +125,5 @@ def shutdown():
     STATE["recording_modal_active"] = False
     STATE["recording_stop_requested"] = False
     STATE["status_text"] = ""
+    STATE["ring_seen_csv"] = ""
+    STATE["cleanup"] = None
