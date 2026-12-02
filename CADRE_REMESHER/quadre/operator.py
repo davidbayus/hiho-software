@@ -566,8 +566,12 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
 
             obj = bpy.data.objects.get(job.obj_name)
 
-            # Import the result
+            # Import the result. Clean quads are for sculpting, subdividing
+            # and rigging, so they come back shaded smooth, the way the paid
+            # remesher's do (it copies the input's shading; a sculpt is
+            # smooth). A hard-surface student is one Shade Flat away
             final_mesh = importer.import_mesh(job.result_path)
+            final_mesh.shade_smooth()
 
             # Finishing pass: square the quads up and sit them on the
             # original. If the original is gone or anything goes wrong, the
