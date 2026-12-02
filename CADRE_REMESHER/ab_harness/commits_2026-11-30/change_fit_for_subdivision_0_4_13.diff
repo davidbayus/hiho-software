@@ -1,0 +1,347 @@
+--- ab_harness/commits_2026-11-30/before/relax.py	2026-11-30 11:40:05
++++ quadre/relax.py	2026-11-30 11:40:44
+@@ -70,7 +70,30 @@
+ # crease fragment), not a line worth holding vertices to
+ MIN_LINE_LENGTH = 4.0
+ 
++# --- Fit for Subdivision (0.4.13) ---
++# After the rounds of the pass the points sit on the original, and a
++# Subdivision Surface or Multires then pulls the surface off it: bumps go
++# soft, pits fill in. With the box ticked the points are moved so that the
++# SUBDIVIDED surface lies on the original instead.
++# See QUADRE_FIT_FOR_SUBDIVISION_DESIGN_2026-11-30.md
++FIT_ROUNDS = 5
+ 
++# No quad may end up facing more than this many degrees away from where it
++# faced before the step. A thin ear drawn with too few quads crumples
++# without it (measured 2026-11-30)
++FIT_MAX_TURN = 30.0
++
++# A move that would fold a quad or turn it too far is halved, this many
++# times at most; after that the points of that quad stay put for the round
++FIT_HALVINGS = 4
++
++# Quads around a point of a kept line facing this many degrees apart or more
++# make it a hard edge there. The step leaves hard edges and the quads
++# touching them alone: under subdivision it would only chase the rounding of
++# the edge, which is held with a crease or a bevel, not by moving points
++FIT_HARD_ANGLE = 30.0
++
++
+ def load_flow(remeshed_path, field_path):
+     """A flow map on the engine's triangles: (BVH of the triangles, one
+     direction per triangle). A direction shorter than 1 is a weaker pull."""
+@@ -240,12 +263,173 @@
+     return out / np.maximum(np.linalg.norm(out, axis=1), 1e-20)[:, None]
+ 
+ 
+-def finish_quads(mesh, snap, flow_map, sym_x, sym_y, lines=None, plane_eps=PLANE_EPS):
++def _quad_normals(X, Q):
++    n = np.cross(X[Q[:, 2]] - X[Q[:, 0]], X[Q[:, 3]] - X[Q[:, 1]])
++    return n / np.maximum(np.linalg.norm(n, axis=1), 1e-20)[:, None]
++
++
++def _point_normals(X, Q):
++    """Each point's normal from the quads around it, weighted by their size.
++    The same whichever corner a quad starts at, so a mirror image gives the
++    mirrored normal exactly."""
++    n = np.cross(X[Q[:, 2]] - X[Q[:, 0]], X[Q[:, 3]] - X[Q[:, 1]])
++    out = np.zeros_like(X)
++    for k in range(4):
++        np.add.at(out, Q[:, k], n)
++    return out / np.maximum(np.linalg.norm(out, axis=1), 1e-20)[:, None]
++
++
++def _folded(X, Q):
++    """Which quads have a corner that turns the wrong way."""
++    P = X[Q]
++    n = _quad_normals(X, Q)
++    bad = np.zeros(len(Q), dtype=bool)
++    for k in range(4):
++        corner = np.cross(P[:, (k + 1) % 4] - P[:, k], P[:, (k + 3) % 4] - P[:, k])
++        bad |= (corner * n).sum(1) <= 0
++    return bad
++
++
++def _whole_shape(n_verts, Q, sym_x, sym_y, on_x, on_y):
++    """The half shape's quads together with their mirror images.
++
++    Returns (the quads of the whole shape, for every point of the whole
++    shape the point of the half it is a copy of, and the sign of each of
++    its coordinates). Points on a mirror plane are shared, not copied.
++    """
++    source = np.arange(n_verts)
++    sign = np.ones((n_verts, 3))
++    for axis, use, on_plane in ((0, sym_x, on_x), (1, sym_y, on_y)):
++        if not use:
++            continue
++        n = len(source)
++        off = np.nonzero(~on_plane[source])[0]
++        twin = np.arange(n)
++        twin[off] = n + np.arange(len(off))
++        flipped = sign[off].copy()
++        flipped[:, axis] *= -1.0
++        source = np.concatenate([source, source[off]])
++        sign = np.concatenate([sign, flipped])
++        # A mirror image winds the other way round: reversed, it faces out again
++        Q = np.concatenate([Q, twin[Q][:, ::-1]])
++    return Q, source, sign
++
++
++def _limit_rule(n_points, Q):
++    """What the Catmull-Clark limit position of every point is built from:
++    each edge once (as two lists of points), each quad corner with the corner
++    opposite it, and the number of edges at every point."""
++    corner = Q.ravel()
++    nxt = np.roll(Q, -1, axis=1).ravel()
++    far = np.roll(Q, -2, axis=1).ravel()
++    edges = np.unique(np.minimum(corner, nxt) * n_points + np.maximum(corner, nxt))
++    e0, e1 = edges // n_points, edges % n_points
++    valence = np.bincount(np.concatenate([e0, e1]), minlength=n_points).astype(float)
++    return e0, e1, corner, far, valence
++
++
++def _limit(X, rule):
++    """Where Subdivision Surface finally puts every point: for a point with
++    n edges, (n*n*p + 4*sum(edge neighbours) + sum(far corners)) / (n*(n+5))."""
++    e0, e1, corner, far, valence = rule
++    edge_sum = np.zeros_like(X)
++    np.add.at(edge_sum, e0, X[e1])
++    np.add.at(edge_sum, e1, X[e0])
++    far_sum = np.zeros_like(X)
++    np.add.at(far_sum, corner, X[far])
++    n = np.maximum(valence, 1.0)[:, None]
++    return (n * n * X + 4.0 * edge_sum + far_sum) / (n * (n + 5.0))
++
++
++def _fit_movable(X, Q, polys, free, line_points, border, on_x, on_y):
++    """Which points the fit may move: the ones the pass itself moves freely,
++    minus the points of any face that is not a quad (the limit rule is for
++    quads), minus the surroundings of hard edges: every point sharing a quad
++    with a point of a kept line where the quads face FIT_HARD_ANGLE apart or
++    more. Open borders are not hard edges; their points are simply not free."""
++    n_verts = len(X)
++    allowed = np.zeros(n_verts, dtype=bool)
++    allowed[free] = True
++    for p in polys:
++        if len(p) != 4:
++            allowed[list(p)] = False
++
++    open_border = np.zeros(n_verts, dtype=bool)
++    open_border[border] = True
++    open_border &= ~(on_x | on_y)
++    on_kept_line = np.zeros(n_verts, dtype=bool)
++    on_kept_line[line_points] = True
++    on_kept_line &= ~open_border
++    if on_kept_line.any():
++        normals = _quad_normals(X, Q)
++        min_cos = math.cos(math.radians(FIT_HARD_ANGLE))
++        rows, cols = np.nonzero(on_kept_line[Q])
++        around = {}
++        for row, col in zip(rows, cols):
++            around.setdefault(int(Q[row, col]), []).append(int(row))
++        hard = np.zeros(n_verts, dtype=bool)
++        for point, quads in around.items():
++            N = normals[quads]
++            if (N @ N.T).min() < min_cos:
++                hard[point] = True
++        allowed[np.unique(Q[hard[Q].any(1)])] = False
++    return np.nonzero(allowed)[0]
++
++
++def _fit_for_subdivision(X, Q, movable, snap, reach, sym_x, sym_y, on_x, on_y):
++    """Move the movable points so that the shape's SUBDIVIDED surface lies on
++    the original. Returns the new positions; X itself is left as it is.
++
++    Each round: where Subdivision Surface will finally put every point, the
++    nearest place on the original to that (snap, which refuses places too
++    far away, on the wrong side of a thin wall or on another piece), and the
++    point moved by the difference, along its own normal only: a point that
++    slides sideways toward the far side of a thin feature crumples it. With
++    symmetry on, the rule reads the whole shape (the half and its mirror
++    images), so a point on the centre line sees both its sides.
++    """
++    X = X.copy()
++    n_verts = len(X)
++    whole_quads, source, sign = _whole_shape(n_verts, Q, sym_x, sym_y, on_x, on_y)
++    rule = _limit_rule(len(source), whole_quads)
++    was_folded = _folded(X, Q)
++    faced = _quad_normals(X, Q)
++    min_cos = math.cos(math.radians(FIT_MAX_TURN))
++    smallest = 0.5 ** FIT_HALVINGS
++    for _ in range(FIT_ROUNDS):
++        whole = X[source] * sign
++        limit = _limit(whole, rule)[:n_verts]
++        normals = _point_normals(whole, whole_quads)[:n_verts]
++        target = limit.copy()
++        snap(target, movable, normals, reach)
++        step = np.zeros_like(X)
++        step[movable] = target[movable] - limit[movable]
++        step = (step * normals).sum(1)[:, None] * normals
++        share = np.ones(n_verts)
++        for _ in range(60):
++            trial = X + share[:, None] * step
++            bad = _folded(trial, Q) & ~was_folded
++            bad |= (_quad_normals(trial, Q) * faced).sum(1) < min_cos
++            points = np.unique(Q[bad])
++            points = points[share[points] > 0.0]
++            if len(points) == 0:
++                break
++            share[points] = np.where(share[points] <= smallest * 1.001, 0.0, share[points] * 0.5)
++        X = X + share[:, None] * step
++        X[on_x, 0] = 0.0
++        X[on_y, 1] = 0.0
++    return X
++
++
++def finish_quads(mesh, snap, flow_map, sym_x, sym_y, lines=None, plane_eps=PLANE_EPS, fit=False):
+     """Square up, align, even out, and snap the quads of `mesh` in place.
+ 
+     snap(X, indices, normals, max_dist) moves X[i] onto the original shape
+     where that is safe. flow_map is load_flow()'s result, or None. lines is
+     load_lines()'s result, or None.
++
++    fit=True adds the Fit for Subdivision step after the rounds (see
++    FIT_ROUNDS above).
+     """
+     n_verts = len(mesh.vertices)
+     X = np.empty(n_verts * 3)
+@@ -285,6 +469,7 @@
+     # of being dragged off it (creases) or frozen (borders). Corners of a
+     # line, and line vertices that also sit on a mirror plane, stay put
+     on_line = np.zeros(0, dtype=np.int64)
++    line_points = on_line   # every point on a kept line, held ones included
+     if lines is not None:
+         e_u = 0.5 * ((X[Q[:, 1]] - X[Q[:, 0]]) + (X[Q[:, 2]] - X[Q[:, 3]]))
+         e_v = 0.5 * ((X[Q[:, 3]] - X[Q[:, 0]]) + (X[Q[:, 2]] - X[Q[:, 1]]))
+@@ -294,6 +479,7 @@
+         found = _line_vertices(X, np.nonzero(in_quads)[0], quad_edge, lines)
+         if found is not None:
+             on_line, line_a, line_ab, line_l2, at_corner = found
++            line_points = on_line
+             held = at_corner | on_x[on_line] | on_y[on_line]
+             fixed[on_line] = held
+             on_line, line_a, line_ab, line_l2 = (
+@@ -373,6 +559,24 @@
+         X[on_x, 0] = 0.0
+         X[on_y, 1] = 0.0
+ 
++    if fit:
++        try:
++            movable = _fit_movable(X, Q, polys, free, line_points, border, on_x, on_y)
++            fitted = _fit_for_subdivision(
++                X, Q, movable, snap, SNAP_REACH * float(size.mean()),
++                sym_x, sym_y, on_x, on_y,
++            )
++            if not np.isfinite(fitted).all():
++                raise ValueError("it produced gaps")
++            moved = int((np.abs(fitted - X).max(1) > 0.0).sum())
++            print(
++                f"QUADRE: Fit for Subdivision moved {moved} of {n_verts} points "
++                f"({n_verts - len(movable)} held)"
++            )
++            X = fitted
++        except Exception as e:
++            print(f"QUADRE: skipped Fit for Subdivision ({e})")
++
+     if not np.isfinite(X).all():
+         raise ValueError("finishing pass produced gaps")
+     mesh.vertices.foreach_set('co', X.ravel())
+--- ab_harness/commits_2026-11-30/before/operator.py	2026-11-30 11:40:05
++++ quadre/operator.py	2026-11-30 11:40:58
+@@ -110,7 +110,7 @@
+     def __init__(self, qw, target_faces, quad_count, obj_name,
+                  original_location, original_rotation, sym_x, sym_y, n_parts,
+                  ref_co, ref_no, engine_matrix, host_dir, engine_rebuild=True,
+-                 input_closed=False, plane_eps=relax.PLANE_EPS):
++                 input_closed=False, plane_eps=relax.PLANE_EPS, fit=False):
+         self.qw = qw
+         # False for a thin shell: the copy handed over is already at the
+         # engine's working size, and its own rebuild would blow that up
+@@ -118,6 +118,8 @@
+         # A closed input has no real borders: any small boundary loop in
+         # the result is the engine's, and gets closed
+         self.input_closed = input_closed
++        # The Fit for Subdivision box, as it stood when the button was pressed
++        self.fit = fit
+         # The engine runs as child processes until one fails to start;
+         # from then on this job runs it inside Blender
+         self.use_child = True
+@@ -589,6 +591,7 @@
+                 engine_rebuild=not thin,
+                 input_closed=input_closed,
+                 plane_eps=plane_eps,
++                fit=props.fit_subdivision,
+             )
+ 
+         except EngineLoadError as e:
+@@ -781,14 +784,17 @@
+ 
+         # Without the crease and border lines the pass still runs, the way
+         # it did before it knew about them
++        fit = job.fit
+         try:
+             lines = relax.load_lines(job.qw, job.sym_x, job.sym_y, job.plane_eps)
+         except Exception as e:
+             print(f"QUADRE: finishing pass ran without the crease lines ({e})")
+             lines = None
++            # Without the lines a hard edge cannot be told from open ground
++            fit = False
+         relax.finish_quads(
+             mesh, snap, relax.load_flow(job.qw.remeshed_path, job.flow_path),
+-            job.sym_x, job.sym_y, lines, job.plane_eps,
++            job.sym_x, job.sym_y, lines, job.plane_eps, fit=fit,
+         )
+ 
+     def _close_small_holes(self, mesh, sym_x, sym_y, plane_eps=relax.PLANE_EPS):
+--- ab_harness/commits_2026-11-30/before/props.py	2026-11-30 11:40:05
++++ quadre/props.py	2026-11-30 11:41:07
+@@ -42,3 +42,15 @@
+         max=50_000,      # engine tops out near 38K faces (see v0.3.8 notes)
+         default=5000,
+     )
++
++    # Off = the result is exactly what 0.4.12 gives. See
++    # QUADRE_FIT_FOR_SUBDIVISION_DESIGN_2026-11-30.md
++    fit_subdivision: BoolProperty(
++        name="Fit for Subdivision",
++        description=(
++            "Places the clean shape so it sits on your sculpt once you add "
++            "a Subdivision Surface or Multires. Turn it off to use the "
++            "low-poly shape as it is"
++        ),
++        default=True,
++    )
+--- ab_harness/commits_2026-11-30/before/ui.py	2026-11-30 11:40:05
++++ quadre/ui.py	2026-11-30 11:41:07
+@@ -60,3 +60,8 @@
+         row = layout.row(align=True, heading="Symmetry")
+         row.prop(props, "symmetry_x", toggle=True, icon="MOD_MIRROR")
+         row.prop(props, "symmetry_y", toggle=True, icon="MOD_MIRROR")
++
++        layout.separator()
++
++        # Sits the result on the sculpt as it will be AFTER subdividing
++        layout.prop(props, "fit_subdivision")
+--- ab_harness/commits_2026-11-30/before/__init__.py	2026-11-30 11:40:05
++++ quadre/__init__.py	2026-11-30 11:41:07
+@@ -11,7 +11,7 @@
+     "name": "QUADRE",
+     "description": "One-button quad remesher for character work — clean up messy shapes into animation-ready quads",
+     "author": "Prof. David Bayus, CADRE Lab (SJSU)",
+-    "version": (0, 4, 12),
++    "version": (0, 4, 13),
+     "blender": (4, 2, 0),
+     "location": "View3D > Sidebar > QUADRE",
+     "category": "Mesh",
+--- ab_harness/commits_2026-11-30/before/blender_manifest.toml	2026-11-30 11:40:05
++++ quadre/blender_manifest.toml	2026-11-30 11:41:07
+@@ -1,7 +1,7 @@
+ schema_version = "1.0.0"
+ 
+ id = "quadre"
+-version = "0.4.12"
++version = "0.4.13"
+ name = "QUADRE"
+ tagline = "One-button quad remesher for character work"
+ maintainer = "Prof. David Bayus, CADRE Lab (SJSU)"
