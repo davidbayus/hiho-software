@@ -368,6 +368,28 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
         self._tag_redraw(context)
         return result
 
+    def cancel(self, context):
+        # Blender calls this when it ends the operator itself: another file
+        # is opened, or the window closes, while a cleanup runs. _finish
+        # never gets its turn then, so the job is called off here (the
+        # engine's programs are stopped the way Esc stops them). Without
+        # this the button stayed greyed out until Blender was restarted
+        job = QUADRE_OT_cleanup.active_job
+        QUADRE_OT_cleanup.active_job = None
+        if job is not None:
+            job.cancel_requested = True
+        if self._timer is not None:
+            try:
+                context.window_manager.event_timer_remove(self._timer)
+            except Exception:
+                pass
+            self._timer = None
+        try:
+            context.workspace.status_text_set(None)
+        except Exception:
+            pass
+        self._thread = None
+
     def _tag_redraw(self, context):
         for window in context.window_manager.windows:
             for area in window.screen.areas:
