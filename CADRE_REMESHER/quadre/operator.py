@@ -50,6 +50,10 @@ DECIMATE_TARGET_TRIS = 80_000
 # shape (seen: 12 faces from a 287K-triangle open hand)
 VOXEL_SCRAPS_TRIS = 2_000
 
+# A wall-safe voxel pass expected to make more triangles than this (a big,
+# paper-thin sheet) would be slow and hungry: collapse the sculpt instead
+VOXEL_MAX_TRIS = 1_500_000
+
 # The finishing pass keeps separate pieces from snapping onto each other.
 # Labelling the pieces of the original is plain Python, so it only runs
 # when the original is small enough for that to be quick
@@ -728,26 +732,30 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
 
     def _make_decimated_copy(self, evaluated_obj, depsgraph):
         """Simplify a temporary copy of an oversized mesh down to the tri
-        budget. Watertight shapes are voxel-remeshed (fast); open shapes
-        are collapse-decimated, because voxel remeshing turns an open shell
-        into scraps."""
+        budget. Watertight shapes are voxel-remeshed (fast) and brought the
+        rest of the way by edge collapse; open shapes are collapse-decimated
+        from the start, because voxel remeshing turns an open shell into
+        scraps. The voxel is never bigger than half the wall, so a thin
+        shell (armor, a cup, clothing) comes through whole, not in pieces."""
         temp_mesh = bpy.data.meshes.new_from_object(
             evaluated_obj, preserve_all_data_layers=False, depsgraph=depsgraph
         )
         temp_obj = bpy.data.objects.new("_quadre_decimate_tmp", temp_mesh)
         bpy.context.collection.objects.link(temp_obj)
 
-        tris_before = sum(len(p.vertices) - 2 for p in temp_mesh.polygons)
         area = sum(p.area for p in temp_mesh.polygons)
         # Voxel remeshing yields roughly 2 triangles per voxel-sized
         # square of surface, so: voxel = sqrt(area * 2 / target_tris).
         # A fixed size can EXPLODE the count on larger meshes
         voxel = math.sqrt(area * 2.0 / DECIMATE_TARGET_TRIS) if area > 0 else 0.02
 
-        # Thin-wall check (THIN_WALL_RESEARCH_2026-07-06): a voxel bigger
-        # than half the wall can't see the cavity between two walls and
-        # silently fuses them (measured 34% volume loss). Characteristic
-        # wall ≈ 2·volume/area — only meaningful on a closed mesh
+        # Thin-wall rule (THIN_WALL_RESEARCH_2026-07-06; the Goblin Armor,
+        # QUADRE_THIN_SHELL_DESIGN_2026-11-06): a voxel bigger than half the
+        # wall can't see the cavity between two walls, fuses them, and
+        # breaks the shell into pieces (an 8 mm armor shell came back as 20
+        # fragments). Characteristic wall ≈ 2·volume/area — only meaningful
+        # on a closed mesh. The voxel is capped at half the wall; the count
+        # is then brought down by edge collapse, never by a coarser voxel
         is_closed = False
         if area > 0:
             bm_check = bmesh.new()
@@ -756,13 +764,10 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             if is_closed:
                 thickness = 2.0 * abs(bm_check.calc_volume(signed=True)) / area
                 if voxel > thickness / 2.0:
+                    voxel = thickness / 2.0
                     self.report(
-                        {'WARNING'},
-                        "Your shape is very dense and has thin walls — the "
-                        "automatic simplify step may crush the thin parts. If "
-                        "the result looks melted or solid where it should be "
-                        "hollow, simplify your sculpt yourself first (Remesh "
-                        "at a small voxel size), then run Quadre again",
+                        {'INFO'},
+                        "Thin walls — simplifying at a finer size so they come through whole",
                     )
             bm_check.free()
 
@@ -770,16 +775,20 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
         bpy.context.view_layer.objects.active = temp_obj
         try:
             voxel_ok = False
-            if is_closed:
-                for _ in range(3):
-                    mod = temp_obj.modifiers.new("_quadre_decimate", 'REMESH')
-                    mod.mode = 'VOXEL'
-                    mod.voxel_size = voxel
-                    bpy.ops.object.modifier_apply(modifier=mod.name)
+            voxel_tried = False
+            if is_closed and 2.0 * area / (voxel * voxel) <= VOXEL_MAX_TRIS:
+                voxel_tried = True
+                mod = temp_obj.modifiers.new("_quadre_decimate", 'REMESH')
+                mod.mode = 'VOXEL'
+                mod.voxel_size = voxel
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+                tris = sum(len(p.vertices) - 2 for p in temp_obj.data.polygons)
+                # Over budget: collapse edges down to it (1–3 s on a few
+                # hundred thousand triangles). Re-voxelizing coarser, as
+                # 0.4.7 did, is what shredded thin shells
+                if tris > MAX_INPUT_TRIS:
+                    self._collapse(temp_obj, DECIMATE_TARGET_TRIS)
                     tris = sum(len(p.vertices) - 2 for p in temp_obj.data.polygons)
-                    if tris <= MAX_INPUT_TRIS:
-                        break
-                    voxel *= 1.5
                 voxel_ok = tris >= VOXEL_SCRAPS_TRIS
 
             if not voxel_ok:
@@ -789,17 +798,22 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                 # the engine never returns from scraps (2026-10-02). Start
                 # again from the real surface and collapse edges instead —
                 # slower, but it keeps open borders where they are
-                if is_closed:
+                if voxel_tried:
                     scraps = temp_obj.data
                     temp_obj.data = bpy.data.meshes.new_from_object(
                         evaluated_obj, preserve_all_data_layers=False, depsgraph=depsgraph
                     )
                     bpy.data.meshes.remove(scraps)
-                mod = temp_obj.modifiers.new("_quadre_decimate", 'DECIMATE')
-                mod.decimate_type = 'COLLAPSE'
-                mod.ratio = min(1.0, DECIMATE_TARGET_TRIS / max(tris_before, 1))
-                mod.use_collapse_triangulate = True
-                bpy.ops.object.modifier_apply(modifier=mod.name)
+                self._collapse(temp_obj, DECIMATE_TARGET_TRIS)
         finally:
             bpy.context.view_layer.objects.active = prev_active
         return temp_obj
+
+    def _collapse(self, obj, target_tris):
+        """Edge-collapse the active object's mesh down to about target_tris."""
+        tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+        mod = obj.modifiers.new("_quadre_decimate", 'DECIMATE')
+        mod.decimate_type = 'COLLAPSE'
+        mod.ratio = min(1.0, target_tris / max(tris, 1))
+        mod.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=mod.name)
