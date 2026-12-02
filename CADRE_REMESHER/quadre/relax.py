@@ -52,6 +52,9 @@ TRAVEL_LIMIT = 1.0
 # that far away is some other part of the shape
 SNAP_REACH = 0.5
 
+# A border vertex this close to a mirror plane is on it. This is the value for
+# shapes 2 units across and larger; the operator passes a smaller one for
+# smaller shapes (operator.SYMMETRY_FULL_SIZE)
 PLANE_EPS = 1e-4
 
 # A vertex this close to one of the engine's crease or border lines (in
@@ -83,7 +86,7 @@ def load_flow(remeshed_path, field_path):
     return bvh, D
 
 
-def load_lines(qw, sym_x, sym_y):
+def load_lines(qw, sym_x, sym_y, plane_eps=PLANE_EPS):
     """The crease and border lines the engine built its quads along, or None.
 
     Returns (segments [M, 2, 3], length of the line each segment belongs to,
@@ -109,7 +112,7 @@ def load_lines(qw, sym_x, sym_y):
     edges.update(e for e, count in use.items() if count == 1)
 
     def in_mirror(i):
-        return (sym_x and abs(V[i, 0]) < PLANE_EPS) or (sym_y and abs(V[i, 1]) < PLANE_EPS)
+        return (sym_x and abs(V[i, 0]) < plane_eps) or (sym_y and abs(V[i, 1]) < plane_eps)
 
     edges = [e for e in edges if not (in_mirror(e[0]) and in_mirror(e[1]))]
     if not edges:
@@ -237,7 +240,7 @@ def _vertex_normals(X, Q):
     return out / np.maximum(np.linalg.norm(out, axis=1), 1e-20)[:, None]
 
 
-def finish_quads(mesh, snap, flow_map, sym_x, sym_y, lines=None):
+def finish_quads(mesh, snap, flow_map, sym_x, sym_y, lines=None, plane_eps=PLANE_EPS):
     """Square up, align, even out, and snap the quads of `mesh` in place.
 
     snap(X, indices, normals, max_dist) moves X[i] onto the original shape
@@ -268,9 +271,9 @@ def finish_quads(mesh, snap, flow_map, sym_x, sym_y, lines=None):
     fixed = np.zeros(n_verts, dtype=bool)
     if len(border):
         if sym_x:
-            on_x[border] = np.abs(X[border, 0]) < PLANE_EPS
+            on_x[border] = np.abs(X[border, 0]) < plane_eps
         if sym_y:
-            on_y[border] = np.abs(X[border, 1]) < PLANE_EPS
+            on_y[border] = np.abs(X[border, 1]) < plane_eps
         fixed[border] = ~(on_x[border] | on_y[border])
     quads_per_vert = np.zeros(n_verts)
     np.add.at(quads_per_vert, Q.ravel(), 1.0)

@@ -74,6 +74,18 @@ THIN_MAX_TRIS = 100_000
 # small boundary loop may be real (an eye socket cut through)
 MAX_HOLE_EDGES = 16
 
+# The symmetry step asks two small questions in plain distances: is this
+# vertex on the mirror plane (relax.PLANE_EPS), and are these two the same
+# vertex (the mirror's merge distance, ten times that). The numbers were
+# set on shapes about 2 units across. On a small shape they were a large
+# part of a quad: a 1 cm figurine came back with its centre seam welded
+# into 50 non-manifold edges (2026-11-09). For a shape smaller than this
+# many units (its longest side) they shrink in proportion; larger shapes
+# keep the values they always had. The floor is the precision of the
+# engine's files (six decimals)
+SYMMETRY_FULL_SIZE = 2.0
+PLANE_EPS_FLOOR = 2e-6
+
 # The finishing pass keeps separate pieces from snapping onto each other.
 # Labelling the pieces of the original is plain Python, so it only runs
 # when the original is small enough for that to be quick
@@ -98,7 +110,7 @@ class _Job:
     def __init__(self, qw, target_faces, quad_count, obj_name,
                  original_location, original_rotation, sym_x, sym_y, n_parts,
                  ref_co, ref_no, engine_matrix, host_dir, engine_rebuild=True,
-                 input_closed=False):
+                 input_closed=False, plane_eps=relax.PLANE_EPS):
         self.qw = qw
         # False for a thin shell: the copy handed over is already at the
         # engine's working size, and its own rebuild would blow that up
@@ -126,6 +138,8 @@ class _Job:
         self.original_rotation = original_rotation
         self.sym_x = sym_x
         self.sym_y = sym_y
+        # How close to a mirror plane counts as on it, sized to the shape
+        self.plane_eps = plane_eps
         self.n_parts = n_parts
 
         # One layout per flow map; the best one's quads end up here
@@ -492,8 +506,16 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             # symmetrical quad flow, then mirror the result back
             sym_x = props.symmetry_x
             sym_y = props.symmetry_y
+            plane_eps = relax.PLANE_EPS
             if sym_x or sym_y:
-                bisect.bisect_on_axes(bm, sym_x, sym_y, False)
+                # Sized to the shape (see SYMMETRY_FULL_SIZE)
+                lo = [min(v.co[k] for v in bm.verts) for k in range(3)]
+                hi = [max(v.co[k] for v in bm.verts) for k in range(3)]
+                size = max(hi[k] - lo[k] for k in range(3))
+                plane_eps = max(
+                    relax.PLANE_EPS * min(1.0, size / SYMMETRY_FULL_SIZE), PLANE_EPS_FLOOR
+                )
+                bisect.bisect_on_axes(bm, sym_x, sym_y, False, dist=plane_eps)
                 # A shape sitting entirely to one side of its center loses
                 # everything here — exporting an empty mesh sends the native
                 # engine down its hard-crash road
@@ -566,6 +588,7 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                 host_dir=os.path.dirname(bpy.app.binary_path),
                 engine_rebuild=not thin,
                 input_closed=input_closed,
+                plane_eps=plane_eps,
             )
 
         except EngineLoadError as e:
@@ -624,7 +647,7 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             holes_closed, holes_left = 0, 0
             if job.input_closed:
                 holes_closed, holes_left = self._close_small_holes(
-                    final_mesh, job.sym_x, job.sym_y
+                    final_mesh, job.sym_x, job.sym_y, job.plane_eps
                 )
 
             # Finishing pass: square the quads up and sit them on the
@@ -649,7 +672,7 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
             # If symmetry was used, mirror the mesh geometry back to a
             # complete solid object — no modifiers left behind
             if job.sym_x or job.sym_y:
-                self._mirror_geometry(final_obj, job.sym_x, job.sym_y)
+                self._mirror_geometry(final_obj, job.sym_x, job.sym_y, 10.0 * job.plane_eps)
 
             # Hide the original (it may have been deleted mid-run — that's fine)
             if obj is not None:
@@ -759,16 +782,16 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
         # Without the crease and border lines the pass still runs, the way
         # it did before it knew about them
         try:
-            lines = relax.load_lines(job.qw, job.sym_x, job.sym_y)
+            lines = relax.load_lines(job.qw, job.sym_x, job.sym_y, job.plane_eps)
         except Exception as e:
             print(f"QUADRE: finishing pass ran without the crease lines ({e})")
             lines = None
         relax.finish_quads(
             mesh, snap, relax.load_flow(job.qw.remeshed_path, job.flow_path),
-            job.sym_x, job.sym_y, lines,
+            job.sym_x, job.sym_y, lines, job.plane_eps,
         )
 
-    def _close_small_holes(self, mesh, sym_x, sym_y):
+    def _close_small_holes(self, mesh, sym_x, sym_y, plane_eps=relax.PLANE_EPS):
         """Close boundary loops of up to MAX_HOLE_EDGES edges with quads (a
         stray triangle at most). Loops touching a mirror plane are the
         symmetry cut, not holes, and are left alone. Returns (closed, left)."""
@@ -776,8 +799,8 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
         bm.from_mesh(mesh)
 
         def on_plane(v):
-            return (sym_x and abs(v.co.x) < relax.PLANE_EPS) or (
-                sym_y and abs(v.co.y) < relax.PLANE_EPS
+            return (sym_x and abs(v.co.x) < plane_eps) or (
+                sym_y and abs(v.co.y) < plane_eps
             )
 
         border = [e for e in bm.edges if e.is_boundary]
@@ -845,13 +868,13 @@ class QUADRE_OT_cleanup(bpy.types.Operator):
                     parent[other] = root
         return [find(face[0]) for face in faces]
 
-    def _mirror_geometry(self, obj, x: bool, y: bool):
+    def _mirror_geometry(self, obj, x: bool, y: bool, merge: float = 0.001):
         """Mirror mesh geometry and merge — produces a solid complete mesh, no modifiers."""
         mirror = obj.modifiers.new("_quadre_mirror", 'MIRROR')
         mirror.use_axis[0] = x
         mirror.use_axis[1] = y
         mirror.use_clip = True
-        mirror.merge_threshold = 0.001
+        mirror.merge_threshold = merge
         bpy.context.view_layer.objects.active = obj
         bpy.ops.object.modifier_apply(modifier=mirror.name)
 
